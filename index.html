@@ -1,0 +1,3204 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>중학생 논리 퍼즐 스튜디오 (1~100단계)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Noto Sans KR', sans-serif;
+            background-color: #fdf8f0;
+            color: #292524;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .font-jua {
+            font-family: 'Jua', sans-serif;
+        }
+        .board-cell {
+            user-select: none;
+            transition: transform 0.08s ease, background-color 0.15s ease;
+        }
+        .board-cell:active {
+            transform: scale(0.95);
+        }
+        .custom-scroll::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        .custom-scroll::-webkit-scrollbar-thumb {
+            background: #d6d3d1;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col bg-[#fdf8f0] text-stone-800">
+
+    <!-- 상단 헤더: 학생용 / 교사용 화면 전환 탭 -->
+    <header class="bg-white/95 backdrop-blur border-b border-amber-200/80 sticky top-0 z-30 shadow-2xs">
+        <div class="max-w-6xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2.5">
+                <span class="text-3xl">🧠</span>
+                <div>
+                    <h1 class="font-jua text-xl sm:text-2xl text-amber-950 leading-tight">논리 퍼즐 스튜디오</h1>
+                    <p class="text-[11px] sm:text-xs text-stone-500">중학생 사고력 향상 · 1~100단계 통합 학습</p>
+                </div>
+            </div>
+
+            <!-- 학생용 / 교사용 분할 탭 -->
+            <div class="flex items-center bg-amber-100/80 p-1 rounded-2xl border border-amber-200">
+                <button id="tabBtnStudent" type="button" onclick="window.switchMainTab && window.switchMainTab('student')"
+                    class="px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-amber-500 text-white shadow-sm flex items-center gap-1.5">
+                    <span>🎒</span> 학생용
+                </button>
+                <button id="tabBtnTeacher" type="button" onclick="window.switchMainTab && window.switchMainTab('teacher')"
+                    class="px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-amber-900 hover:bg-amber-200/60 flex items-center gap-1.5">
+                    <span>👩‍🏫</span> 교사용
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 토스트 알림 -->
+    <div id="toastBox" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none transition-all duration-300 opacity-0 translate-y-3">
+        <div id="toastMessage" class="bg-stone-900 text-white text-xs sm:text-sm font-bold px-4 py-2.5 rounded-full shadow-lg border border-stone-700"></div>
+    </div>
+
+    <!-- 메인 영역 -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-6">
+
+        <!-- =================================================================== -->
+        <!-- [1] 학생용 섹션 -->
+        <!-- =================================================================== -->
+        <section id="studentSection">
+
+            <!-- 1-1. 학생 입장 화면 (학년, 반, 번호만 입력) -->
+            <div id="studentLoginView" class="max-w-md mx-auto mt-4 sm:mt-8 bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-amber-200/80">
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-100 text-4xl mb-3 shadow-2xs">
+                        🎒
+                    </div>
+                    <h2 class="font-jua text-2xl sm:text-3xl text-amber-950">학생 입장</h2>
+                    <p class="text-xs sm:text-sm text-stone-500 mt-1.5">
+                        학년·반·번호를 입력하면 이전 수업 기록을 이어서 진행할 수 있습니다.
+                    </p>
+                </div>
+
+                <form onsubmit="handleStudentLogin(event)" class="space-y-4">
+                    <div class="grid grid-cols-2 gap-3">
+                        <div>
+                            <label for="stuGrade" class="block text-xs font-bold text-stone-700 mb-1.5">학년</label>
+                            <select id="stuGrade" required class="w-full px-3.5 py-2.5 rounded-xl bg-amber-50/60 border border-amber-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <option value="1">1학년</option>
+                                <option value="2">2학년</option>
+                                <option value="3">3학년</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label for="stuClass" class="block text-xs font-bold text-stone-700 mb-1.5">반</label>
+                            <select id="stuClass" required class="w-full px-3.5 py-2.5 rounded-xl bg-amber-50/60 border border-amber-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                                <option value="1">1반</option>
+                                <option value="2">2반</option>
+                                <option value="3">3반</option>
+                                <option value="4">4반</option>
+                                <option value="5">5반</option>
+                                <option value="6">6반</option>
+                                <option value="7">7반</option>
+                                <option value="8">8반</option>
+                                <option value="9">9반</option>
+                                <option value="10">10반</option>
+                                <option value="11">11반</option>
+                                <option value="12">12반</option>
+                                <option value="13">13반</option>
+                                <option value="14">14반</option>
+                                <option value="15">15반</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="stuNumber" class="block text-xs font-bold text-stone-700 mb-1.5">출석 번호</label>
+                        <input id="stuNumber" type="number" min="1" max="50" required placeholder="예: 12"
+                            class="w-full px-4 py-2.5 rounded-xl bg-amber-50/60 border border-amber-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    </div>
+
+                    <button type="submit" class="w-full py-3.5 bg-amber-500 hover:bg-amber-600 active:scale-[0.99] text-white font-jua text-xl rounded-2xl shadow-md transition">
+                        입장 및 이어하기 🚀
+                    </button>
+                </form>
+            </div>
+
+            <!-- 1-2. 게임 선택 로비 -->
+            <div id="studentLobbyView" class="hidden space-y-6">
+                <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-amber-200/80 flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex flex-wrap items-center gap-2.5">
+                        <span id="lobbyStudentInfo" class="bg-amber-100 text-amber-950 font-jua text-lg px-3.5 py-1 rounded-xl"></span>
+                        <span id="lobbyResumeBadge" class="hidden bg-emerald-100 text-emerald-800 text-xs font-bold px-3 py-1 rounded-full">
+                            ✅ 이전 기록 불러옴
+                        </span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="logoutStudent()" class="px-3.5 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition">
+                            다른 번호로 입장
+                        </button>
+                    </div>
+                </div>
+
+                <div class="text-center space-y-1">
+                    <h2 class="font-jua text-2xl sm:text-3xl text-amber-950">오늘 도전할 게임을 선택하세요</h2>
+                    <p id="lobbyInstructionText" class="text-xs sm:text-sm text-stone-600"></p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    <!-- 카드 1: 고양이 스도쿠 -->
+                    <div id="lobbyCard_cat" onclick="handleLobbyCardClick('cat')" class="group cursor-pointer bg-white rounded-3xl p-5 shadow-sm hover:shadow-lg border-2 border-amber-200 hover:border-amber-400 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-4xl group-hover:scale-110 transition-transform">🐱</span>
+                                <span id="lobbyCatProgress" class="text-xs font-bold bg-amber-100 text-amber-800 px-3 py-1 rounded-full">
+                                    진행: Lv.1 (0/100 완료)
+                                </span>
+                            </div>
+                            <h3 class="font-jua text-2xl text-amber-950">고양이 스도쿠</h3>
+                            <p class="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">
+                                같은 색깔 영역에 고양이 한 마리! 행·열과 주변 8칸을 피하며 논리로 추리하세요.
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-amber-100 flex items-center justify-between text-amber-700 font-jua text-base">
+                            <span>1 ~ 100단계 도전</span>
+                            <span class="group-hover:translate-x-1 transition-transform">입장하기 ➡️</span>
+                        </div>
+                    </div>
+
+                    <!-- 카드 2: 버스 구출하기 -->
+                    <div id="lobbyCard_bus" onclick="handleLobbyCardClick('bus')" class="group cursor-pointer bg-white rounded-3xl p-5 shadow-sm hover:shadow-lg border-2 border-sky-200 hover:border-sky-400 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-4xl group-hover:scale-110 transition-transform">🚌</span>
+                                <span id="lobbyBusProgress" class="text-xs font-bold bg-sky-100 text-sky-800 px-3 py-1 rounded-full">
+                                    진행: Lv.1 (0/100 완료)
+                                </span>
+                            </div>
+                            <h3 class="font-jua text-2xl text-sky-950">버스 구출하기</h3>
+                            <p class="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">
+                                다양한 색깔과 크기의 버스를 밀어 통로를 열고 <strong>⭐황금 구출 버스</strong>를 EXIT로 내보내세요!
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-sky-100 flex items-center justify-between text-sky-700 font-jua text-base">
+                            <span>1 ~ 100단계 도전</span>
+                            <span class="group-hover:translate-x-1 transition-transform">입장하기 ➡️</span>
+                        </div>
+                    </div>
+
+                    <!-- 카드 3: 노노그램 -->
+                    <div id="lobbyCard_nono" onclick="handleLobbyCardClick('nono')" class="group cursor-pointer bg-white rounded-3xl p-5 shadow-sm hover:shadow-lg border-2 border-emerald-200 hover:border-emerald-400 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-4xl group-hover:scale-110 transition-transform">💣</span>
+                                <span id="lobbyNonoProgress" class="text-xs font-bold bg-emerald-100 text-emerald-800 px-3 py-1 rounded-full">
+                                    진행: Lv.1 (0/100 완료)
+                                </span>
+                            </div>
+                            <h3 class="font-jua text-2xl text-emerald-950">노노그램 (네모로직)</h3>
+                            <p class="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">
+                                가로·세로줄 끝 숫자 단서를 보고 숨겨진 칸을 색칠해 그림 패턴을 완성하세요.
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-emerald-100 flex items-center justify-between text-emerald-700 font-jua text-base">
+                            <span>1 ~ 100단계 도전</span>
+                            <span class="group-hover:translate-x-1 transition-transform">입장하기 ➡️</span>
+                        </div>
+                    </div>
+
+                    <!-- 카드 4: 스도쿠 -->
+                    <div id="lobbyCard_sudoku" onclick="handleLobbyCardClick('sudoku')" class="group cursor-pointer bg-white rounded-3xl p-5 shadow-sm hover:shadow-lg border-2 border-violet-200 hover:border-violet-400 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-4xl group-hover:scale-110 transition-transform">🔢</span>
+                                <span id="lobbySudokuProgress" class="text-xs font-bold bg-violet-100 text-violet-800 px-3 py-1 rounded-full">
+                                    진행: Lv.1 (0/100 완료)
+                                </span>
+                            </div>
+                            <h3 class="font-jua text-2xl text-violet-950">스도쿠</h3>
+                            <p class="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">
+                                가로·세로·블록에 숫자가 겹치지 않도록 논리적으로 채워 나가는 숫자 퍼즐입니다.
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-violet-100 flex items-center justify-between text-violet-700 font-jua text-base">
+                            <span>1 ~ 100단계 도전</span>
+                            <span class="group-hover:translate-x-1 transition-transform">입장하기 ➡️</span>
+                        </div>
+                    </div>
+
+                    <!-- 카드 5: 슬라이딩 퍼즐 -->
+                    <div id="lobbyCard_slide" onclick="handleLobbyCardClick('slide')" class="group cursor-pointer bg-white rounded-3xl p-5 shadow-sm hover:shadow-lg border-2 border-rose-200 hover:border-rose-400 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-4xl group-hover:scale-110 transition-transform">🧩</span>
+                                <span id="lobbySlideProgress" class="text-xs font-bold bg-rose-100 text-rose-800 px-3 py-1 rounded-full">
+                                    진행: Lv.1 (0/100 완료)
+                                </span>
+                            </div>
+                            <h3 class="font-jua text-2xl text-rose-950">슬라이딩 퍼즐</h3>
+                            <p class="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">
+                                빈칸 옆 타일을 밀어 <strong>1번부터 목표 번호까지 차례대로 정렬</strong>하는 공간 추리 퍼즐입니다.
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-rose-100 flex items-center justify-between text-rose-700 font-jua text-base">
+                            <span>1 ~ 100단계 도전</span>
+                            <span class="group-hover:translate-x-1 transition-transform">입장하기 ➡️</span>
+                        </div>
+                    </div>
+
+                    <!-- 카드 5-2(신규): 펭귄 계단 오르기 (슈퍼마리오 앞 배치) -->
+                    <div id="lobbyCard_penguin" onclick="handleLobbyCardClick('penguin')" class="group cursor-pointer bg-white rounded-3xl p-5 shadow-sm hover:shadow-lg border-2 border-cyan-200 hover:border-cyan-400 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-4xl group-hover:scale-110 transition-transform">🐧</span>
+                                <span id="lobbyPenguinProgress" class="text-xs font-bold bg-cyan-100 text-cyan-800 px-3 py-1 rounded-full">
+                                    진행: Lv.1 (0/100 완료)
+                                </span>
+                            </div>
+                            <h3 class="font-jua text-2xl text-cyan-950">펭귄 계단 오르기</h3>
+                            <p class="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">
+                                방향 전환(🔄)과 오르기(⬆️) 타이밍을 맞춰 얼음 계단을 빠르게 올라 목표 계단 수를 달성하세요!
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-cyan-100 flex items-center justify-between text-cyan-700 font-jua text-base">
+                            <span>1 ~ 100단계 도전</span>
+                            <span class="group-hover:translate-x-1 transition-transform">입장하기 ➡️</span>
+                        </div>
+                    </div>
+
+                    <!-- 카드 6: 슈퍼마리오 어드벤처 -->
+                    <div id="lobbyCard_mario" onclick="handleLobbyCardClick('mario')" class="group cursor-pointer bg-white rounded-3xl p-5 shadow-sm hover:shadow-lg border-2 border-red-200 hover:border-red-400 transition-all flex flex-col justify-between">
+                        <div>
+                            <div class="flex items-center justify-between mb-3">
+                                <span class="text-4xl group-hover:scale-110 transition-transform">🍄</span>
+                                <span id="lobbyMarioProgress" class="text-xs font-bold bg-red-100 text-red-800 px-3 py-1 rounded-full">
+                                    진행: Lv.1 (0/100 완료)
+                                </span>
+                            </div>
+                            <h3 class="font-jua text-2xl text-red-950">슈퍼마리오 어드벤처</h3>
+                            <p class="text-xs sm:text-sm text-stone-600 mt-2 leading-relaxed">
+                                <strong>코인(🪙), 거북이(🐢), 거인(🍄), 폭탄(💣), 스타(⭐)</strong> 효과를 얻으면 우측 화면에 보상이 즉시 반영됩니다!
+                            </p>
+                        </div>
+                        <div class="mt-5 pt-3 border-t border-red-100 flex items-center justify-between text-red-700 font-jua text-base">
+                            <span>1 ~ 100단계 도전</span>
+                            <span class="group-hover:translate-x-1 transition-transform">입장하기 ➡️</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 1-3. 게임 플레이 화면 -->
+            <div id="studentGameView" class="hidden space-y-5">
+                <!-- 상단 상태 바 -->
+                <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                        <button onclick="returnToLobby()" class="px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition">
+                            ⬅️ 게임 선택
+                        </button>
+                        <span id="activeGameIcon" class="text-2xl">🐱</span>
+                        <span id="activeGameTitleBadge" class="text-xs px-2.5 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800"></span>
+                        <span id="displayStudentInfo" class="font-bold text-sm sm:text-base text-stone-800"></span>
+                        <span id="currentLevelBadge" class="bg-amber-500 text-white font-jua text-base px-3 py-0.5 rounded-full">Level 1</span>
+                        <span class="text-xs bg-stone-100 text-stone-600 px-2.5 py-1 rounded-full font-bold">
+                            완료: <strong id="clearedCountText" class="text-amber-700">0</strong>/100
+                        </span>
+                    </div>
+
+                    <div class="flex items-center gap-2 sm:gap-3">
+                        <div class="bg-amber-50 border border-amber-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-mono font-bold text-amber-950">
+                            ⏱️ <span id="timerDisplay">00:00</span>
+                        </div>
+                        <button onclick="openLevelSelectModal()" class="px-3 py-1.5 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl text-xs sm:text-sm font-bold transition">
+                            🗺️ 단계 선택
+                        </button>
+                        <button onclick="openHelpModal()" class="px-3 py-1.5 bg-stone-100 hover:bg-stone-200 text-stone-700 rounded-xl text-xs sm:text-sm font-bold transition">
+                            ❓ 게임 방법
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 게임 보드 & 우측 패널 -->
+                <div id="gameMainGrid" class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+                    <!-- 좌측: 게임 보드 -->
+                    <div id="gameBoardColumn" class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-6 shadow-sm border border-amber-200/80 flex flex-col items-center">
+                        <div class="w-full flex items-center justify-between mb-3">
+                            <span id="boardSizeBadge" class="text-xs font-bold bg-amber-50 text-amber-900 border border-amber-200 px-3 py-1 rounded-full"></span>
+                            <span class="text-[11px] sm:text-xs text-stone-400">자동 저장됨</span>
+                        </div>
+
+                        <!-- [게임 1] 고양이 스도쿠 보드 -->
+                        <div id="catBoardWrapper" class="hidden w-full max-w-lg">
+                            <div class="w-full aspect-square bg-amber-950 p-1.5 rounded-2xl shadow-inner border-4 border-amber-900 overflow-auto">
+                                <div id="catGridContainer" class="w-full h-full grid gap-0.5 bg-amber-900/50 p-0.5 rounded-xl"></div>
+                            </div>
+                        </div>
+
+                        <!-- [게임 2] 버스 구출하기 보드 -->
+                        <div id="busBoardWrapper" class="hidden w-full max-w-lg">
+                            <div class="relative w-full aspect-square bg-stone-800 p-2 rounded-2xl shadow-inner border-4 border-stone-900">
+                                <div id="busGridContainer" class="relative w-full h-full grid grid-cols-6 grid-rows-6 bg-stone-700/80 rounded-xl overflow-hidden"></div>
+                                <div class="absolute right-0 top-[33.33%] h-[16.66%] translate-x-1/2 bg-amber-400 text-stone-950 font-black text-[10px] sm:text-xs px-1.5 rounded-r-lg shadow flex items-center z-20">
+                                    EXIT
+                                </div>
+                            </div>
+                            <div class="mt-3 flex items-center justify-between px-3 py-2 bg-sky-50 rounded-xl border border-sky-200 text-xs sm:text-sm">
+                                <span class="text-sky-950 font-bold">🎯 목표: <strong>⭐황금 구출 버스</strong>를 오른쪽 EXIT로 탈출!</span>
+                                <span class="font-mono font-bold text-sky-800 bg-white px-2.5 py-0.5 rounded-lg border border-sky-200">이동: <span id="busMoveCount">0</span>회</span>
+                            </div>
+                        </div>
+
+                        <!-- [게임 3] 노노그램 보드 -->
+                        <div id="nonoBoardWrapper" class="hidden w-full max-w-lg overflow-x-auto">
+                            <div id="nonoBoardContainer" class="inline-grid bg-emerald-950 p-2 rounded-2xl border-4 border-emerald-900 mx-auto"></div>
+                        </div>
+
+                        <!-- [게임 4] 미니 스도쿠 보드 -->
+                        <div id="sudokuBoardWrapper" class="hidden w-full max-w-lg space-y-3">
+                            <div class="w-full aspect-square bg-violet-950 p-1.5 rounded-2xl shadow-inner border-4 border-violet-900">
+                                <div id="sudokuGridContainer" class="w-full h-full grid bg-white rounded-xl overflow-hidden"></div>
+                            </div>
+                            <div id="sudokuNumPad" class="flex flex-wrap justify-center gap-1.5"></div>
+                        </div>
+
+                        <!-- [게임 5] 슬라이딩 퍼즐 보드 -->
+                        <div id="slideBoardWrapper" class="hidden w-full max-w-lg">
+                            <div class="w-full aspect-square bg-rose-950 p-1.5 rounded-2xl shadow-inner border-4 border-rose-900">
+                                <div id="slideGridContainer" class="w-full h-full grid gap-1 bg-rose-900/60 p-1 rounded-xl"></div>
+                            </div>
+                            <div class="mt-3 flex items-center justify-between px-3 py-2 bg-rose-50 rounded-xl border border-rose-200 text-xs sm:text-sm">
+                                <span id="slideGoalLabel" class="text-rose-900 font-bold">🎯 목표: 1번부터 차례대로 정렬!</span>
+                                <span class="font-mono font-bold text-rose-700 bg-white px-2.5 py-0.5 rounded-lg border border-rose-200">이동: <span id="slideMoveCount">0</span>회</span>
+                            </div>
+                        </div>
+
+                        <!-- [게임 5-2] 펭귄 계단 오르기 보드 -->
+                        <div id="penguinBoardWrapper" class="hidden w-full max-w-2xl space-y-2.5">
+                            <div class="w-full h-[56vh] min-h-[340px] max-h-[560px] bg-cyan-100 rounded-2xl shadow-inner border-4 border-cyan-800 relative overflow-hidden">
+                                <canvas id="penguinCanvas" class="w-full h-full block"></canvas>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 bg-cyan-50/90 p-2.5 rounded-2xl border border-cyan-200">
+                                <button type="button" onclick="stepPenguinAction('turn')"
+                                    class="flex-1 h-12 rounded-xl bg-white hover:bg-cyan-100 active:scale-95 border border-cyan-300 font-jua text-base sm:text-lg text-cyan-950 shadow-2xs">
+                                    🔄 방향 전환
+                                </button>
+                                <button type="button" onclick="stepPenguinAction('climb')"
+                                    class="flex-1 h-12 rounded-xl bg-cyan-500 hover:bg-cyan-600 active:scale-95 text-white font-jua text-base sm:text-lg shadow-xs">
+                                    ⬆️ 계단 오르기
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- [게임 6] 슈퍼마리오 어드벤처 보드 (인터넷 창 너비 약 70% 활용) -->
+                        <div id="marioBoardWrapper" class="hidden w-full space-y-2.5">
+                            <div class="w-full h-[58vh] min-h-[360px] max-h-[600px] bg-sky-200 rounded-2xl shadow-inner border-4 border-amber-800 relative overflow-hidden">
+                                <canvas id="marioCanvas" class="w-full h-full block"></canvas>
+                            </div>
+                            <div class="flex items-center justify-between gap-2 bg-amber-50/90 p-2.5 rounded-2xl border border-amber-200">
+                                <div class="flex items-center gap-1.5">
+                                    <button type="button" onmousedown="setMarioInput('left', true)" onmouseup="setMarioInput('left', false)" onmouseleave="setMarioInput('left', false)"
+                                        ontouchstart="event.preventDefault(); setMarioInput('left', true)" ontouchend="setMarioInput('left', false)"
+                                        class="w-12 h-11 rounded-xl bg-white hover:bg-amber-100 active:scale-95 border border-amber-300 font-black text-lg text-stone-800">
+                                        ◀
+                                    </button>
+                                    <button type="button" onmousedown="setMarioInput('right', true)" onmouseup="setMarioInput('right', false)" onmouseleave="setMarioInput('right', false)"
+                                        ontouchstart="event.preventDefault(); setMarioInput('right', true)" ontouchend="setMarioInput('right', false)"
+                                        class="w-12 h-11 rounded-xl bg-white hover:bg-amber-100 active:scale-95 border border-amber-300 font-black text-lg text-stone-800">
+                                        ▶
+                                    </button>
+                                </div>
+                                <div class="text-xs font-bold text-stone-700 text-center">
+                                    깃발(🚩)에 도달하면 클리어!
+                                </div>
+                                <button type="button" onmousedown="setMarioInput('jump', true)" onmouseup="setMarioInput('jump', false)" onmouseleave="setMarioInput('jump', false)"
+                                    ontouchstart="event.preventDefault(); setMarioInput('jump', true)" ontouchend="setMarioInput('jump', false)"
+                                    class="px-4 h-11 rounded-xl bg-amber-500 hover:bg-amber-600 active:scale-95 text-white font-jua text-base shadow-xs">
+                                    점프 ⬆
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 하단 조작 안내 -->
+                        <div id="gameControlGuide" class="w-full max-w-2xl mt-4 bg-amber-50/80 border border-amber-200/80 rounded-2xl p-3 text-center text-xs sm:text-sm text-stone-700"></div>
+                    </div>
+
+                    <!-- 우측: 도구 패널 + 실시간 보상/효과 + 규칙 + 우리 반 순위 -->
+                    <div id="gameSideColumn" class="lg:col-span-5 space-y-4">
+                        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-amber-200/80">
+                            <div class="grid grid-cols-2 gap-2.5">
+                                <button type="button" onclick="loadLevel(activeGameId, activeLevel)" class="py-2.5 px-3 bg-stone-100 hover:bg-stone-200 text-stone-800 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                                    <span>🔄</span> 다시 시작
+                                </button>
+                                <button id="hintActionBtn" type="button" onclick="giveHint()" class="py-2.5 px-3 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-xl text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5">
+                                    <span>💡</span> <span id="hintBtnText">힌트 (3/3)</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- 실시간 효과 & 보상 패널 (슈퍼마리오 전용) -->
+                        <div id="rightRewardPanel" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-amber-200/80 space-y-3">
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-jua text-base text-red-950">🎁 획득 효과 &amp; 보상 현황</h4>
+                                <span id="marioScoreBadge" class="text-xs font-black bg-amber-100 text-amber-900 px-2.5 py-1 rounded-full">
+                                    🪙 0 · 0점
+                                </span>
+                            </div>
+                            <div id="marioActiveEffectsBox" class="flex flex-wrap gap-1.5 min-h-[28px]">
+                                <span class="text-xs bg-stone-100 text-stone-600 px-2.5 py-1 rounded-full font-bold">일반 상태 (작은 마리오)</span>
+                            </div>
+                            <div id="marioRewardLog" class="max-h-36 overflow-y-auto custom-scroll space-y-1.5 text-xs bg-amber-50/60 p-2.5 rounded-2xl border border-amber-200/60">
+                                <p class="text-stone-400 text-center py-1">아이템을 획득하면 보상이 바로 표시됩니다.</p>
+                            </div>
+                        </div>
+
+                        <!-- 규칙 안내 카드 -->
+                        <div id="sideRulesCard" class="bg-white rounded-3xl p-5 shadow-sm border border-amber-200/80 space-y-2"></div>
+
+                        <!-- 우리 반 순위 카드 -->
+                        <div class="bg-white rounded-3xl p-5 shadow-sm border border-amber-200/80 space-y-2.5">
+                            <div class="flex items-center justify-between">
+                                <h4 class="font-jua text-base text-amber-950">🏅 우리 반 단계 순위</h4>
+                                <div class="flex items-center gap-1.5 text-xs">
+                                    <span id="miniRankClassLabel" class="text-stone-500 font-bold"></span>
+                                    <span id="miniRankLevel" class="bg-amber-100 text-amber-900 font-bold px-2 py-0.5 rounded-full">Lv.1</span>
+                                </div>
+                            </div>
+                            <div id="miniClassRankingList" class="space-y-1.5 text-xs"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- =================================================================== -->
+        <!-- [2] 교사용 섹션 -->
+        <!-- =================================================================== -->
+        <section id="teacherSection" class="hidden">
+
+            <!-- 2-1. 교사 비밀번호 로그인 -->
+            <div id="teacherLoginView" class="max-w-md mx-auto mt-6 sm:mt-10 bg-white rounded-3xl p-6 sm:p-8 shadow-md border border-amber-200/80">
+                <div class="text-center mb-6">
+                    <div class="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-amber-100 text-4xl mb-3">
+                        👩‍🏫
+                    </div>
+                    <h2 class="font-jua text-2xl sm:text-3xl text-amber-950">교사용 관리 입장</h2>
+                    <p class="text-xs sm:text-sm text-stone-500 mt-1.5">
+                        교사 비밀번호를 입력하여 학생 진도, 수업 게임 지정 및 순위를 관리하세요.
+                    </p>
+                </div>
+
+                <form onsubmit="handleTeacherLogin(event)" class="space-y-4">
+                    <div>
+                        <label for="teacherPwdInput" class="block text-xs font-bold text-stone-700 mb-1.5">교사 비밀번호</label>
+                        <input id="teacherPwdInput" type="password" required placeholder="비밀번호 입력"
+                            class="w-full px-4 py-2.5 rounded-xl bg-amber-50/60 border border-amber-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                    </div>
+                    <button type="submit" class="w-full py-3.5 bg-amber-600 hover:bg-amber-700 text-white font-jua text-xl rounded-2xl shadow-md transition">
+                        관리자 입장 🔐
+                    </button>
+                </form>
+            </div>
+
+            <!-- 2-2. 교사 대시보드 -->
+            <div id="teacherDashboardView" class="hidden space-y-6">
+                <div class="bg-white rounded-3xl p-5 shadow-sm border border-amber-200/80 flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h2 class="font-jua text-2xl text-amber-950">👩‍🏫 교사 통합 관리 대시보드</h2>
+                        <p class="text-xs text-stone-500 mt-0.5">수업 지정 게임 설정, 게임별·반별·시간별 순위 및 학생 검색을 지원합니다.</p>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2">
+                        <button onclick="seedSampleStudents()" class="px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 text-xs font-bold transition">
+                            ✨ 샘플 데이터 채우기
+                        </button>
+                        <button onclick="openChangePwdModal(false)" class="px-3 py-2 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold transition">
+                            🔑 비밀번호 변경
+                        </button>
+                        <button onclick="logoutTeacher()" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold transition">
+                            나가기
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 수업 지정 게임 설정 카드 -->
+                <div class="bg-amber-50/90 rounded-3xl p-5 border border-amber-200 flex flex-wrap items-center justify-between gap-4">
+                    <div class="space-y-1">
+                        <h3 class="font-jua text-lg text-amber-950 flex items-center gap-1.5">
+                            <span>🎯</span> 오늘 수업 오픈 게임 지정
+                        </h3>
+                    <!-- 수업 지정 게임 설정 카드 -->
+                    <div class="space-y-1">
+                        <h3 class="font-jua text-lg text-amber-950 flex items-center gap-1.5">
+                            <span>🎯</span> 오늘 수업 오픈 게임 지정
+                        </h3>
+                        <p class="text-xs text-stone-600">
+                            특정 게임을 지정하면 학생 로비에서 해당 게임만 열리고 나머지는 잠금 처리됩니다.
+                        </p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <select id="assignedGameSelect" onchange="updateAssignedGameSetting(this.value)"
+                            class="px-3.5 py-2 rounded-xl bg-white border border-amber-300 text-xs sm:text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                            <option value="all">🔓 전체 게임 오픈 (자유 선택)</option>
+                            <option value="cat">🐱 고양이 스도쿠만 오픈</option>
+                            <option value="bus">🚌 버스 구출하기만 오픈</option>
+                            <option value="nono">💣 노노그램(네모로직)만 오픈</option>
+                            <option value="sudoku">🔢 스도쿠만 오픈</option>
+                            <option value="slide">🧩 슬라이딩 퍼즐만 오픈</option>
+                            <option value="penguin">🐧 펭귄 계단 오르기만 오픈</option>
+                            <option value="mario">🍄 슈퍼마리오 어드벤처만 오픈</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- 요약 통계 카드 -->
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-3">
+                    <div class="bg-white p-3.5 rounded-2xl shadow-2xs border border-amber-200/70">
+                        <p class="text-xs text-stone-500 font-bold">등록된 학생</p>
+                        <p id="statTotalStudents" class="font-jua text-2xl text-stone-800 mt-1">0명</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl shadow-2xs border border-amber-200/70">
+                        <p class="text-xs text-stone-500 font-bold">🐱 고양이</p>
+                        <p id="statCatClears" class="font-jua text-2xl text-amber-600 mt-1">0회</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl shadow-2xs border border-amber-200/70">
+                        <p class="text-xs text-stone-500 font-bold">🚌 버스구출</p>
+                        <p id="statBusClears" class="font-jua text-2xl text-sky-600 mt-1">0회</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl shadow-2xs border border-amber-200/70">
+                        <p class="text-xs text-stone-500 font-bold">💣 노노그램</p>
+                        <p id="statNonoClears" class="font-jua text-2xl text-emerald-600 mt-1">0회</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl shadow-2xs border border-amber-200/70">
+                        <p class="text-xs text-stone-500 font-bold">🔢 스도쿠</p>
+                        <p id="statSudokuClears" class="font-jua text-2xl text-violet-600 mt-1">0회</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl shadow-2xs border border-amber-200/70">
+                        <p class="text-xs text-stone-500 font-bold">🧩 슬라이딩</p>
+                        <p id="statSlideClears" class="font-jua text-2xl text-rose-600 mt-1">0회</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl shadow-2xs border border-amber-200/70">
+                        <p class="text-xs text-stone-500 font-bold">🐧 펭귄계단</p>
+                        <p id="statPenguinClears" class="font-jua text-2xl text-cyan-600 mt-1">0회</p>
+                    </div>
+                    <div class="bg-white p-3.5 rounded-2xl shadow-2xs border border-amber-200/70">
+                        <p class="text-xs text-stone-500 font-bold">🍄 마리오</p>
+                        <p id="statMarioClears" class="font-jua text-2xl text-red-600 mt-1">0회</p>
+                    </div>
+                </div>
+
+                <!-- 서브 탭 -->
+                <div class="flex flex-wrap gap-2">
+                    <button id="subTabRanking" onclick="switchTeacherSubTab('ranking')"
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-2xs">
+                        🏆 단계별·반별·시간별 순위
+                    </button>
+                    <button id="subTabSearch" onclick="switchTeacherSubTab('search')"
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200 hover:bg-amber-50">
+                        🔍 학생 검색 및 개별 순위
+                    </button>
+                    <button id="subTabStudents" onclick="switchTeacherSubTab('students')"
+                        class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200 hover:bg-amber-50">
+                        📋 전체 학생 진도 관리
+                    </button>
+                </div>
+
+                <!-- 필터 바 -->
+                <div id="teacherFilterBar" class="flex flex-wrap items-center gap-2 bg-white p-3.5 rounded-2xl border border-amber-200/80">
+                    <select id="filterGame" onchange="renderTeacherViews()" class="px-3 py-1.5 bg-amber-50 border border-amber-300 rounded-xl text-xs font-bold text-amber-950">
+                        <option value="cat">🐱 고양이 스도쿠</option>
+                        <option value="bus">🚌 버스 구출하기</option>
+                        <option value="nono">💣 노노그램(네모로직)</option>
+                        <option value="sudoku">🔢 스도쿠</option>
+                        <option value="slide">🧩 슬라이딩 퍼즐</option>
+                        <option value="penguin">🐧 펭귄 계단 오르기</option>
+                        <option value="mario">🍄 슈퍼마리오 어드벤처</option>
+                    </select>
+                    <select id="filterGrade" onchange="renderTeacherViews()" class="px-3 py-1.5 bg-white border border-stone-300 rounded-xl text-xs font-bold text-stone-700">
+                        <option value="all">전체 학년</option>
+                        <option value="1">1학년</option>
+                        <option value="2">2학년</option>
+                        <option value="3">3학년</option>
+                    </select>
+                    <select id="filterClass" onchange="renderTeacherViews()" class="px-3 py-1.5 bg-white border border-stone-300 rounded-xl text-xs font-bold text-stone-700">
+                        <option value="all">전체 반</option>
+                    </select>
+                    <select id="filterLevel" onchange="renderTeacherViews()" class="px-3 py-1.5 bg-white border border-stone-300 rounded-xl text-xs font-bold text-stone-700"></select>
+                </div>
+
+                <!-- 서브뷰 1: 순위표 -->
+                <div id="teacherRankingView" class="space-y-4"></div>
+
+                <!-- 서브뷰 2: 학생 검색 -->
+                <div id="teacherSearchView" class="hidden space-y-4">
+                    <div class="bg-white rounded-3xl p-5 shadow-sm border border-amber-200/80 flex flex-wrap items-center gap-3">
+                        <input id="studentSearchInput" type="text" oninput="renderStudentSearchResults()"
+                            placeholder="예: 1학년 2반 5번, 2반 5번, 15"
+                            class="flex-1 min-w-[220px] px-4 py-2.5 rounded-xl bg-amber-50/60 border border-amber-200 text-sm font-bold text-stone-800 focus:outline-none focus:ring-2 focus:ring-amber-400">
+                        <button onclick="document.getElementById('studentSearchInput').value=''; renderStudentSearchResults();"
+                            class="px-4 py-2.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-700 text-xs font-bold">
+                            초기화
+                        </button>
+                    </div>
+                    <div id="studentSearchResults" class="space-y-4"></div>
+                </div>
+
+                <!-- 서브뷰 3: 전체 학생 테이블 -->
+                <div id="teacherStudentsView" class="hidden bg-white rounded-3xl p-5 shadow-sm border border-amber-200/80 overflow-x-auto">
+                    <table class="w-full text-left border-collapse min-w-[860px]">
+                        <thead>
+                            <tr class="bg-amber-50 text-amber-950 text-xs sm:text-sm border-y border-amber-200">
+                                <th class="py-3 px-3 font-bold">학년/반/번호</th>
+                                <th class="py-3 px-3 font-bold">🐱 고양이</th>
+                                <th class="py-3 px-3 font-bold">🚌 버스구출</th>
+                                <th class="py-3 px-3 font-bold">💣 노노그램</th>
+                                <th class="py-3 px-3 font-bold">🔢 스도쿠</th>
+                                <th class="py-3 px-3 font-bold">🧩 슬라이딩</th>
+                                <th class="py-3 px-3 font-bold">🐧 펭귄계단</th>
+                                <th class="py-3 px-3 font-bold">🍄 마리오</th>
+                                <th class="py-3 px-3 font-bold text-center">관리</th>
+                            </tr>
+                        </thead>
+                        <tbody id="studentsTableBody" class="divide-y divide-stone-100 text-xs sm:text-sm"></tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- 모달 1: 게임 방법 -->
+    <div id="helpModal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-2xs flex items-center justify-center p-4">
+        <div id="helpModalContent" class="bg-white max-w-lg w-full rounded-3xl p-6 shadow-2xl border border-amber-200"></div>
+    </div>
+
+    <!-- 모달 2: 단계 선택 (1~100) -->
+    <div id="levelSelectModal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-2xs flex items-center justify-center p-4">
+        <div class="bg-white max-w-2xl w-full rounded-3xl p-6 shadow-2xl border border-amber-200 space-y-4 max-h-[85vh] flex flex-col">
+            <div class="flex items-center justify-between pb-3 border-b border-stone-100">
+                <h3 id="levelModalTitle" class="font-jua text-2xl text-amber-950">🗺️ 단계 선택 (1 ~ 100)</h3>
+                <button onclick="closeLevelSelectModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 font-bold text-stone-600">✕</button>
+            </div>
+            <div id="levelGridContainer" class="grid grid-cols-5 sm:grid-cols-10 gap-2 overflow-y-auto custom-scroll py-1"></div>
+        </div>
+    </div>
+
+    <!-- 모달 3: 클리어 축하 -->
+    <div id="clearModal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-2xs flex items-center justify-center p-4">
+        <div class="bg-white max-w-md w-full rounded-3xl p-6 sm:p-7 shadow-2xl border-2 border-amber-300 text-center space-y-4">
+            <div class="text-5xl">🎉</div>
+            <h3 id="clearModalTitle" class="font-jua text-3xl text-amber-950">Level 1 클리어!</h3>
+            <p id="clearRecordText" class="text-sm font-bold text-stone-600"></p>
+            <div id="clearRankBadge" class="bg-amber-50 border border-amber-200 text-amber-900 text-xs sm:text-sm font-bold py-2.5 px-4 rounded-2xl"></div>
+            <div class="grid grid-cols-2 gap-2.5 pt-2">
+                <button onclick="closeClearModalAndStay()" class="py-3 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm rounded-2xl transition">
+                    이 판 보기
+                </button>
+                <button onclick="goToNextLevel()" class="py-3 bg-amber-500 hover:bg-amber-600 text-white font-jua text-lg rounded-2xl shadow-md transition">
+                    다음 단계 ➡️
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 모달 4: 교사 비밀번호 변경 -->
+    <div id="changePwdModal" class="hidden fixed inset-0 z-50 bg-stone-950/60 backdrop-blur-2xs flex items-center justify-center p-4">
+        <div class="bg-white max-w-md w-full rounded-3xl p-6 shadow-2xl border border-amber-200 space-y-4">
+            <h3 class="font-jua text-2xl text-amber-950">🔑 교사 비밀번호 변경</h3>
+            <p id="pwdFirstNotice" class="hidden text-xs bg-amber-50 text-amber-900 border border-amber-200 p-3 rounded-2xl font-bold">
+                초기 비밀번호로 처음 로그인하셨습니다. 보안을 위해 새 비밀번호를 설정해 주세요!
+            </p>
+            <form onsubmit="handleChangePassword(event)" class="space-y-3">
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">새 비밀번호 (4자 이상)</label>
+                    <input id="newTeacherPwd" type="password" minlength="4" required class="w-full px-3.5 py-2.5 rounded-xl bg-amber-50/60 border border-amber-200 text-sm font-bold">
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-stone-700 mb-1">새 비밀번호 확인</label>
+                    <input id="confirmTeacherPwd" type="password" minlength="4" required class="w-full px-3.5 py-2.5 rounded-xl bg-amber-50/60 border border-amber-200 text-sm font-bold">
+                </div>
+                <div class="flex gap-2 pt-2">
+                    <button type="button" onclick="closeChangePwdModal()" class="flex-1 py-2.5 bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-sm rounded-xl">
+                        닫기
+                    </button>
+                    <button type="submit" class="flex-1 py-2.5 bg-amber-600 hover:bg-amber-700 text-white font-jua text-base rounded-xl">
+                        저장하기
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        /* ============================================================================
+         * 0. 최우선 코어 제어 (반 선택, 학생/교사 탭 전환, 교사 로그인 & 비밀번호 변경)
+         * ============================================================================ */
+        (function initCoreNavigationAndAuth() {
+            const CORE_KEYS = {
+                TEACHER_PWD: 'logic_studio_teacher_pwd_v1',
+                TEACHER_PWD_CHANGED: 'logic_studio_teacher_pwd_changed_v1',
+                ASSIGNED_GAME: 'logic_studio_assigned_game_v1'
+            };
+
+            let teacherAuthenticated = false;
+            let firstLoginPwdPrompt = false;
+
+            function coreToast(msg) {
+                if (typeof window.showToast === 'function') {
+                    window.showToast(msg);
+                    return;
+                }
+                const box = document.getElementById('toastBox');
+                const txt = document.getElementById('toastMessage');
+                if (box && txt) {
+                    txt.textContent = msg;
+                    box.classList.remove('opacity-0', 'translate-y-3');
+                    box.classList.add('opacity-100', 'translate-y-0');
+                    setTimeout(() => {
+                        box.classList.remove('opacity-100', 'translate-y-0');
+                        box.classList.add('opacity-0', 'translate-y-3');
+                    }, 2200);
+                }
+            }
+
+            function populateClassAndLevelSelects() {
+                const stuClassEl = document.getElementById('stuClass');
+                if (stuClassEl && stuClassEl.options.length < 15) {
+                    stuClassEl.innerHTML = '';
+                    for (let c = 1; c <= 15; c++) {
+                        const opt = document.createElement('option');
+                        opt.value = String(c);
+                        opt.textContent = `${c}반`;
+                        stuClassEl.appendChild(opt);
+                    }
+                }
+
+                const filterClassEl = document.getElementById('filterClass');
+                if (filterClassEl && filterClassEl.options.length <= 1) {
+                    for (let c = 1; c <= 15; c++) {
+                        const opt = document.createElement('option');
+                        opt.value = String(c);
+                        opt.textContent = `${c}반`;
+                        filterClassEl.appendChild(opt);
+                    }
+                }
+
+                const filterLevelEl = document.getElementById('filterLevel');
+                if (filterLevelEl && filterLevelEl.options.length === 0) {
+                    for (let lv = 1; lv <= 100; lv++) {
+                        const opt = document.createElement('option');
+                        opt.value = String(lv);
+                        opt.textContent = `Level ${lv}`;
+                        filterLevelEl.appendChild(opt);
+                    }
+                }
+            }
+
+            function getCoreTeacherPwd() {
+                return localStorage.getItem(CORE_KEYS.TEACHER_PWD) || '1111';
+            }
+
+            function syncCoreTeacherView() {
+                const loginView = document.getElementById('teacherLoginView');
+                const dashView = document.getElementById('teacherDashboardView');
+                if (!loginView || !dashView) return;
+
+                if (teacherAuthenticated) {
+                    loginView.classList.add('hidden');
+                    dashView.classList.remove('hidden');
+                    const assignedSel = document.getElementById('assignedGameSelect');
+                    if (assignedSel) {
+                        assignedSel.value = localStorage.getItem(CORE_KEYS.ASSIGNED_GAME) || 'all';
+                    }
+                    if (typeof window.renderTeacherViews === 'function') {
+                        window.renderTeacherViews();
+                    }
+                } else {
+                    loginView.classList.remove('hidden');
+                    dashView.classList.add('hidden');
+                    const pwdInput = document.getElementById('teacherPwdInput');
+                    if (pwdInput) pwdInput.value = '';
+                }
+            }
+
+            window.switchMainTab = function (tab) {
+                populateClassAndLevelSelects();
+                const tabStudent = document.getElementById('tabBtnStudent');
+                const tabTeacher = document.getElementById('tabBtnTeacher');
+                const studentSec = document.getElementById('studentSection');
+                const teacherSec = document.getElementById('teacherSection');
+                if (!tabStudent || !tabTeacher || !studentSec || !teacherSec) return;
+
+                if (tab === 'teacher') {
+                    if (typeof window.stopMarioLoop === 'function') window.stopMarioLoop();
+                    if (typeof window.stopPenguinLoop === 'function') window.stopPenguinLoop();
+                    if (typeof window.stopTimer === 'function') window.stopTimer();
+
+                    studentSec.classList.add('hidden');
+                    teacherSec.classList.remove('hidden');
+                    tabTeacher.className = 'px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-amber-600 text-white shadow-sm flex items-center gap-1.5';
+                    tabStudent.className = 'px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-amber-900 hover:bg-amber-200/60 flex items-center gap-1.5';
+                    syncCoreTeacherView();
+                } else {
+                    teacherSec.classList.add('hidden');
+                    studentSec.classList.remove('hidden');
+                    tabStudent.className = 'px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all bg-amber-500 text-white shadow-sm flex items-center gap-1.5';
+                    tabTeacher.className = 'px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all text-amber-900 hover:bg-amber-200/60 flex items-center gap-1.5';
+                }
+            };
+
+            window.handleTeacherLogin = function (e) {
+                if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                const inputEl = document.getElementById('teacherPwdInput');
+                const entered = (inputEl?.value || '').trim();
+                const storedPwd = getCoreTeacherPwd();
+
+                if (entered !== storedPwd) {
+                    coreToast('비밀번호가 일치하지 않습니다.');
+                    return;
+                }
+
+                teacherAuthenticated = true;
+                window.isTeacherLoggedIn = true;
+                const changed = localStorage.getItem(CORE_KEYS.TEACHER_PWD_CHANGED) === 'true';
+                firstLoginPwdPrompt = (storedPwd === '1111' && !changed);
+
+                syncCoreTeacherView();
+                coreToast('교사용 관리 화면에 입장했습니다.');
+
+                if (firstLoginPwdPrompt && typeof window.openChangePwdModal === 'function') {
+                    window.openChangePwdModal(true);
+                }
+            };
+
+            window.logoutTeacher = function () {
+                teacherAuthenticated = false;
+                window.isTeacherLoggedIn = false;
+                syncCoreTeacherView();
+                coreToast('교사용 화면에서 나왔습니다.');
+            };
+
+            window.openChangePwdModal = function (isFirst = false) {
+                firstLoginPwdPrompt = !!isFirst;
+                const notice = document.getElementById('pwdFirstNotice');
+                if (notice) notice.classList.toggle('hidden', !firstLoginPwdPrompt);
+                const p1 = document.getElementById('newTeacherPwd');
+                const p2 = document.getElementById('confirmTeacherPwd');
+                if (p1) p1.value = '';
+                if (p2) p2.value = '';
+                const modal = document.getElementById('changePwdModal');
+                if (modal) modal.classList.remove('hidden');
+            };
+
+            window.closeChangePwdModal = function () {
+                const modal = document.getElementById('changePwdModal');
+                if (modal) modal.classList.add('hidden');
+            };
+
+            window.handleChangePassword = function (e) {
+                if (e && typeof e.preventDefault === 'function') e.preventDefault();
+                const p1 = (document.getElementById('newTeacherPwd')?.value || '').trim();
+                const p2 = (document.getElementById('confirmTeacherPwd')?.value || '').trim();
+                if (p1.length < 4) {
+                    coreToast('비밀번호는 4자 이상 입력해 주세요.');
+                    return;
+                }
+                if (p1 !== p2) {
+                    coreToast('새 비밀번호 확인이 일치하지 않습니다.');
+                    return;
+                }
+                localStorage.setItem(CORE_KEYS.TEACHER_PWD, p1);
+                localStorage.setItem(CORE_KEYS.TEACHER_PWD_CHANGED, 'true');
+                window.closeChangePwdModal();
+                coreToast('교사 비밀번호가 변경되었습니다.');
+            };
+
+            window.updateAssignedGameSetting = function (val) {
+                localStorage.setItem(CORE_KEYS.ASSIGNED_GAME, val);
+                coreToast(val === 'all' ? '전체 게임이 오픈되었습니다.' : '지정된 게임만 오픈하도록 설정되었습니다.');
+            };
+
+            populateClassAndLevelSelects();
+            document.addEventListener('DOMContentLoaded', () => {
+                populateClassAndLevelSelects();
+                syncCoreTeacherView();
+            });
+        })();
+
+        /* ============================================================================
+         * 1. 학생 로그인 · 저장소 · 로비 연동
+         * ============================================================================ */
+        const STUDENT_STORAGE_KEY = 'logic_studio_students_v1';
+        const ASSIGNED_GAME_STORAGE_KEY = 'logic_studio_assigned_game_v1';
+
+        const GAME_META = {
+            cat: { id: 'cat', title: '고양이 스도쿠', icon: '🐱', progressId: 'lobbyCatProgress', cardId: 'lobbyCard_cat' },
+            bus: { id: 'bus', title: '버스 구출하기', icon: '🚌', progressId: 'lobbyBusProgress', cardId: 'lobbyCard_bus' },
+            nono: { id: 'nono', title: '노노그램 (네모로직)', icon: '💣', progressId: 'lobbyNonoProgress', cardId: 'lobbyCard_nono' },
+            sudoku: { id: 'sudoku', title: '스도쿠', icon: '🔢', progressId: 'lobbySudokuProgress', cardId: 'lobbyCard_sudoku' },
+            slide: { id: 'slide', title: '슬라이딩 퍼즐', icon: '🧩', progressId: 'lobbySlideProgress', cardId: 'lobbyCard_slide' },
+            penguin: { id: 'penguin', title: '펭귄 계단 오르기', icon: '🐧', progressId: 'lobbyPenguinProgress', cardId: 'lobbyCard_penguin' },
+            mario: { id: 'mario', title: '슈퍼마리오 어드벤처', icon: '🍄', progressId: 'lobbyMarioProgress', cardId: 'lobbyCard_mario' }
+        };
+
+        let currentStudent = null;
+
+        function loadAllStudents() {
+            try {
+                const raw = localStorage.getItem(STUDENT_STORAGE_KEY);
+                const parsed = raw ? JSON.parse(raw) : [];
+                return Array.isArray(parsed) ? parsed : [];
+            } catch (err) {
+                return [];
+            }
+        }
+
+        function saveAllStudents(list) {
+            try {
+                localStorage.setItem(STUDENT_STORAGE_KEY, JSON.stringify(list));
+            } catch (err) {
+                // 저장 용량 예외 안전 처리
+            }
+        }
+
+        function createEmptyGameRecord() {
+            return {
+                currentLevel: 1,
+                clearedLevels: {},
+                savedStates: {},
+                hintsUsed: {}
+            };
+        }
+
+        function ensureStudentGames(stu) {
+            if (!stu.games || typeof stu.games !== 'object') {
+                stu.games = {};
+            }
+            Object.keys(GAME_META).forEach((gKey) => {
+                if (!stu.games[gKey]) {
+                    stu.games[gKey] = createEmptyGameRecord();
+                } else {
+                    stu.games[gKey].currentLevel = stu.games[gKey].currentLevel || 1;
+                    stu.games[gKey].clearedLevels = stu.games[gKey].clearedLevels || {};
+                    stu.games[gKey].savedStates = stu.games[gKey].savedStates || {};
+                    stu.games[gKey].hintsUsed = stu.games[gKey].hintsUsed || {};
+                }
+            });
+            return stu;
+        }
+
+        function updateLobbyUI(isReturningStudent) {
+            if (!currentStudent) return;
+            ensureStudentGames(currentStudent);
+
+            const infoEl = document.getElementById('lobbyStudentInfo');
+            if (infoEl) {
+                infoEl.textContent = `${currentStudent.grade}학년 ${currentStudent.classNum}반 ${currentStudent.number}번`;
+            }
+
+            const badgeEl = document.getElementById('lobbyResumeBadge');
+            if (badgeEl) {
+                badgeEl.classList.toggle('hidden', !isReturningStudent);
+            }
+
+            const assignedGame = localStorage.getItem(ASSIGNED_GAME_STORAGE_KEY) || 'all';
+            const instrEl = document.getElementById('lobbyInstructionText');
+            if (instrEl) {
+                if (assignedGame === 'all' || !GAME_META[assignedGame]) {
+                    instrEl.textContent = '모든 게임이 열려 있습니다. 원하는 게임을 선택해 이어서 도전해 보세요.';
+                } else {
+                    instrEl.textContent = `오늘 수업 지정 게임은 [${GAME_META[assignedGame].title}]입니다.`;
+                }
+            }
+
+            Object.values(GAME_META).forEach((meta) => {
+                const gRec = currentStudent.games[meta.id];
+                const clearedCount = Object.keys(gRec.clearedLevels || {}).length;
+                const progEl = document.getElementById(meta.progressId);
+                if (progEl) {
+                    progEl.textContent = `진행: Lv.${gRec.currentLevel} (${clearedCount}/100 완료)`;
+                }
+
+                const cardEl = document.getElementById(meta.cardId);
+                if (cardEl) {
+                    const isLocked = assignedGame !== 'all' && GAME_META[assignedGame] && assignedGame !== meta.id;
+                    cardEl.classList.toggle('opacity-50', isLocked);
+                    cardEl.classList.toggle('grayscale', isLocked);
+                }
+            });
+        }
+
+        function handleStudentLogin(e) {
+            if (e && typeof e.preventDefault === 'function') e.preventDefault();
+
+            const gradeVal = parseInt(document.getElementById('stuGrade')?.value, 10);
+            const classVal = parseInt(document.getElementById('stuClass')?.value, 10);
+            const numVal = parseInt(document.getElementById('stuNumber')?.value, 10);
+
+            if (!gradeVal || !classVal || !numVal || numVal < 1 || numVal > 50) {
+                if (typeof window.showToast === 'function') {
+                    window.showToast('학년, 반, 번호(1~50)를 올바르게 입력해 주세요.');
+                }
+                return;
+            }
+
+            const students = loadAllStudents();
+            let found = students.find(
+                (s) => Number(s.grade) === gradeVal && Number(s.classNum) === classVal && Number(s.number) === numVal
+            );
+            const isReturning = !!found;
+
+            if (!found) {
+                found = {
+                    id: `${gradeVal}-${classVal}-${numVal}`,
+                    grade: gradeVal,
+                    classNum: classVal,
+                    number: numVal,
+                    lastLoginAt: new Date().toISOString(),
+                    games: {}
+                };
+                ensureStudentGames(found);
+                students.push(found);
+            } else {
+                ensureStudentGames(found);
+                found.lastLoginAt = new Date().toISOString();
+            }
+
+            saveAllStudents(students);
+            currentStudent = found;
+            window.currentStudent = currentStudent;
+
+            document.getElementById('studentLoginView')?.classList.add('hidden');
+            document.getElementById('studentGameView')?.classList.add('hidden');
+            document.getElementById('studentLobbyView')?.classList.remove('hidden');
+
+            updateLobbyUI(isReturning);
+
+            if (typeof window.showToast === 'function') {
+                window.showToast(
+                    isReturning
+                        ? `${gradeVal}학년 ${classVal}반 ${numVal}번 이전 기록을 불러왔습니다!`
+                        : `${gradeVal}학년 ${classVal}반 ${numVal}번으로 입장했습니다!`
+                );
+            }
+        }
+
+        function logoutStudent() {
+            currentStudent = null;
+            window.currentStudent = null;
+            if (typeof window.stopMarioLoop === 'function') window.stopMarioLoop();
+            if (typeof window.stopPenguinLoop === 'function') window.stopPenguinLoop();
+            if (typeof window.stopTimer === 'function') window.stopTimer();
+
+            document.getElementById('studentLobbyView')?.classList.add('hidden');
+            document.getElementById('studentGameView')?.classList.add('hidden');
+            document.getElementById('studentLoginView')?.classList.remove('hidden');
+
+            const numInput = document.getElementById('stuNumber');
+            if (numInput) numInput.value = '';
+        }
+
+        function returnToLobby() {
+            if (!currentStudent) return;
+            if (typeof window.stopMarioLoop === 'function') window.stopMarioLoop();
+            if (typeof window.stopPenguinLoop === 'function') window.stopPenguinLoop();
+            if (typeof window.stopTimer === 'function') window.stopTimer();
+
+            document.getElementById('studentGameView')?.classList.add('hidden');
+            document.getElementById('studentLobbyView')?.classList.remove('hidden');
+            updateLobbyUI(true);
+        }
+
+        function handleLobbyCardClick(gameId) {
+            if (!currentStudent) return;
+            const assignedGame = localStorage.getItem(ASSIGNED_GAME_STORAGE_KEY) || 'all';
+            if (assignedGame !== 'all' && GAME_META[assignedGame] && assignedGame !== gameId) {
+                if (typeof window.showToast === 'function') {
+                    window.showToast(`현재 수업 지정 게임은 [${GAME_META[assignedGame].title}]입니다.`);
+                }
+                return;
+            }
+
+            if (typeof window.startGameById === 'function') {
+                window.startGameById(gameId);
+            } else {
+                const meta = GAME_META[gameId];
+                if (typeof window.showToast === 'function' && meta) {
+                    window.showToast(`${meta.title}을(를) 선택했습니다.`);
+                }
+            }
+        }
+
+        window.handleStudentLogin = handleStudentLogin;
+        window.logoutStudent = logoutStudent;
+        window.returnToLobby = returnToLobby;
+        window.handleLobbyCardClick = handleLobbyCardClick;
+
+        /* ============================================================================
+         * 2. 토스트 · 타이머 · 게임 진입 및 7종 퍼즐·액션 플레이 엔진
+         * ============================================================================ */
+        const TOTAL_LEVELS = 100;
+        const MAX_HINTS = 3;
+
+        let activeGameId = 'cat';
+        let activeLevel = 1;
+        let elapsedSeconds = 0;
+        let timerIntervalId = null;
+
+        let catState = null;
+        let busState = null;
+        let nonoState = null;
+        let sudokuState = null;
+        let slideState = null;
+        let penguinState = null;
+        let marioState = null;
+
+        let marioRafId = null;
+        let penguinRafId = null;
+        let pendingNextLevel = null;
+
+        function showToast(msg) {
+            const box = document.getElementById('toastBox');
+            const txt = document.getElementById('toastMessage');
+            if (!box || !txt) return;
+            txt.textContent = msg;
+            box.classList.remove('opacity-0', 'translate-y-3');
+            box.classList.add('opacity-100', 'translate-y-0');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                box.classList.remove('opacity-100', 'translate-y-0');
+                box.classList.add('opacity-0', 'translate-y-3');
+            }, 2400);
+        }
+        window.showToast = showToast;
+
+        function formatTime(sec) {
+            const s = Math.max(0, Math.floor(sec || 0));
+            const m = Math.floor(s / 60);
+            const r = s % 60;
+            return `${String(m).padStart(2, '0')}:${String(r).padStart(2, '0')}`;
+        }
+
+        function updateTimerDisplay() {
+            const el = document.getElementById('timerDisplay');
+            if (el) el.textContent = formatTime(elapsedSeconds);
+        }
+
+        function startTimer() {
+            stopTimer();
+            updateTimerDisplay();
+            timerIntervalId = setInterval(() => {
+                elapsedSeconds += 1;
+                updateTimerDisplay();
+                if (currentStudent && activeGameId) {
+                    const gRec = ensureStudentGames(currentStudent).games[activeGameId];
+                    if (gRec && gRec.savedStates && gRec.savedStates[activeLevel]) {
+                        gRec.savedStates[activeLevel].elapsedSeconds = elapsedSeconds;
+                        persistCurrentStudent();
+                    }
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerIntervalId) {
+                clearInterval(timerIntervalId);
+                timerIntervalId = null;
+            }
+        }
+        window.stopTimer = stopTimer;
+
+        function persistCurrentStudent() {
+            if (!currentStudent) return;
+            const list = loadAllStudents();
+            const idx = list.findIndex((s) => s.id === currentStudent.id);
+            if (idx >= 0) {
+                list[idx] = currentStudent;
+            } else {
+                list.push(currentStudent);
+            }
+            saveAllStudents(list);
+        }
+
+        function seededRandom(seed) {
+            let t = (seed + 0x6d2b79f5) | 0;
+            return function () {
+                t = Math.imul(t ^ (t >>> 15), t | 1);
+                t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+                return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+            };
+        }
+
+        function getHintUsed(gameId, level) {
+            if (!currentStudent) return 0;
+            const gRec = ensureStudentGames(currentStudent).games[gameId];
+            return Number(gRec.hintsUsed[level] || 0);
+        }
+
+        function setHintUsed(gameId, level, val) {
+            if (!currentStudent) return;
+            const gRec = ensureStudentGames(currentStudent).games[gameId];
+            gRec.hintsUsed[level] = Math.max(0, Math.min(MAX_HINTS, val));
+            persistCurrentStudent();
+            updateHintUI();
+        }
+
+        function updateHintUI() {
+            const used = getHintUsed(activeGameId, activeLevel);
+            const left = Math.max(0, MAX_HINTS - used);
+            const btn = document.getElementById('hintActionBtn');
+            const label = document.getElementById('hintBtnText');
+            if (label) label.textContent = `힌트 (${left}/${MAX_HINTS})`;
+            if (btn) {
+                btn.disabled = left <= 0;
+                btn.classList.toggle('opacity-50', left <= 0);
+                btn.classList.toggle('cursor-not-allowed', left <= 0);
+            }
+        }
+
+        function startGameById(gameId) {
+            if (!currentStudent || !GAME_META[gameId]) return;
+            stopMarioLoop();
+            stopPenguinLoop();
+            stopTimer();
+
+            activeGameId = gameId;
+            const meta = GAME_META[gameId];
+            const gRec = ensureStudentGames(currentStudent).games[gameId];
+            const targetLv = Math.min(TOTAL_LEVELS, Math.max(1, Number(gRec.currentLevel || 1)));
+
+            document.getElementById('studentLobbyView')?.classList.add('hidden');
+            document.getElementById('studentGameView')?.classList.remove('hidden');
+
+            document.getElementById('activeGameIcon').textContent = meta.icon;
+            document.getElementById('activeGameTitleBadge').textContent = meta.title;
+            document.getElementById('displayStudentInfo').textContent =
+                `${currentStudent.grade}학년 ${currentStudent.classNum}반 ${currentStudent.number}번`;
+
+            loadLevel(gameId, targetLv);
+        }
+        window.startGameById = startGameById;
+
+        function loadLevel(gameId, level) {
+            stopMarioLoop();
+            stopPenguinLoop();
+            stopTimer();
+
+            activeGameId = gameId;
+            activeLevel = Math.min(TOTAL_LEVELS, Math.max(1, Number(level || 1)));
+
+            const gRec = ensureStudentGames(currentStudent).games[gameId];
+            gRec.currentLevel = activeLevel;
+            persistCurrentStudent();
+
+            const clearedCount = Object.keys(gRec.clearedLevels || {}).length;
+            document.getElementById('currentLevelBadge').textContent = `Level ${activeLevel}`;
+            document.getElementById('clearedCountText').textContent = String(clearedCount);
+            document.getElementById('miniRankLevel').textContent = `Lv.${activeLevel}`;
+            document.getElementById('miniRankClassLabel').textContent = `${currentStudent.grade}학년 ${currentStudent.classNum}반`;
+
+            const wrappers = [
+                'catBoardWrapper', 'busBoardWrapper', 'nonoBoardWrapper',
+                'sudokuBoardWrapper', 'slideBoardWrapper', 'penguinBoardWrapper', 'marioBoardWrapper'
+            ];
+            wrappers.forEach((id) => document.getElementById(id)?.classList.add('hidden'));
+
+            const saved = gRec.savedStates[activeLevel] || null;
+            elapsedSeconds = saved && typeof saved.elapsedSeconds === 'number' ? saved.elapsedSeconds : 0;
+
+            const rewardPanel = document.getElementById('rightRewardPanel');
+            if (rewardPanel) {
+                rewardPanel.classList.toggle('hidden', gameId !== 'mario');
+            }
+
+            if (gameId === 'cat') {
+                document.getElementById('catBoardWrapper')?.classList.remove('hidden');
+                initCatLevel(activeLevel, saved);
+            } else if (gameId === 'bus') {
+                document.getElementById('busBoardWrapper')?.classList.remove('hidden');
+                initBusLevel(activeLevel, saved);
+            } else if (gameId === 'nono') {
+                document.getElementById('nonoBoardWrapper')?.classList.remove('hidden');
+                initNonoLevel(activeLevel, saved);
+            } else if (gameId === 'sudoku') {
+                document.getElementById('sudokuBoardWrapper')?.classList.remove('hidden');
+                initSudokuLevel(activeLevel, saved);
+            } else if (gameId === 'slide') {
+                document.getElementById('slideBoardWrapper')?.classList.remove('hidden');
+                initSlideLevel(activeLevel, saved);
+            } else if (gameId === 'penguin') {
+                document.getElementById('penguinBoardWrapper')?.classList.remove('hidden');
+                initPenguinLevel(activeLevel, saved);
+            } else if (gameId === 'mario') {
+                document.getElementById('marioBoardWrapper')?.classList.remove('hidden');
+                initMarioLevel(activeLevel, saved);
+            }
+
+            updateHintUI();
+            renderMiniClassRanking();
+            startTimer();
+        }
+
+        function saveCurrentGameState(extraObj = {}) {
+            if (!currentStudent || !activeGameId) return;
+            const gRec = ensureStudentGames(currentStudent).games[activeGameId];
+            gRec.savedStates[activeLevel] = {
+                elapsedSeconds,
+                ...extraObj
+            };
+            persistCurrentStudent();
+        }
+
+        function completeCurrentLevel(summaryExtra = '') {
+            if (!currentStudent || !activeGameId) return;
+            stopMarioLoop();
+            stopPenguinLoop();
+            stopTimer();
+
+            const gRec = ensureStudentGames(currentStudent).games[activeGameId];
+            const prevRec = gRec.clearedLevels[activeLevel];
+            if (!prevRec || elapsedSeconds < prevRec.time) {
+                gRec.clearedLevels[activeLevel] = {
+                    time: elapsedSeconds,
+                    clearedAt: new Date().toISOString()
+                };
+            }
+            delete gRec.savedStates[activeLevel];
+            if (activeLevel < TOTAL_LEVELS) {
+                gRec.currentLevel = Math.max(gRec.currentLevel || 1, activeLevel + 1);
+            }
+            persistCurrentStudent();
+
+            const clearedCount = Object.keys(gRec.clearedLevels).length;
+            document.getElementById('clearedCountText').textContent = String(clearedCount);
+
+            const classPeers = loadAllStudents().filter((s) => {
+                const rec = s.games?.[activeGameId]?.clearedLevels?.[activeLevel];
+                return Number(s.grade) === Number(currentStudent.grade) &&
+                    Number(s.classNum) === Number(currentStudent.classNum) &&
+                    rec && typeof rec.time === 'number';
+            }).sort((a, b) => a.games[activeGameId].clearedLevels[activeLevel].time - b.games[activeGameId].clearedLevels[activeLevel].time);
+
+            const myRank = classPeers.findIndex((s) => s.id === currentStudent.id) + 1;
+
+            pendingNextLevel = activeLevel < TOTAL_LEVELS ? activeLevel + 1 : 1;
+            document.getElementById('clearModalTitle').textContent = `${GAME_META[activeGameId].title} Lv.${activeLevel} 클리어!`;
+            document.getElementById('clearRecordText').textContent =
+                `완료 시간: ${formatTime(elapsedSeconds)} ${summaryExtra ? `(${summaryExtra})` : ''}`;
+            document.getElementById('clearRankBadge').textContent = myRank > 0
+                ? `🏅 우리 반 Lv.${activeLevel} 기록 순위: ${myRank}위 (완료 ${classPeers.length}명 중)`
+                : `🎉 단계 완료 기록이 저장되었습니다!`;
+            document.getElementById('clearModal')?.classList.remove('hidden');
+            renderMiniClassRanking();
+        }
+
+        function closeClearModalAndStay() {
+            document.getElementById('clearModal')?.classList.add('hidden');
+            loadLevel(activeGameId, activeLevel);
+        }
+
+        function goToNextLevel() {
+            document.getElementById('clearModal')?.classList.add('hidden');
+            const nextLv = pendingNextLevel || Math.min(TOTAL_LEVELS, activeLevel + 1);
+            loadLevel(activeGameId, nextLv);
+        }
+        window.closeClearModalAndStay = closeClearModalAndStay;
+        window.goToNextLevel = goToNextLevel;
+
+        /* --- [1] 고양이 스도쿠 (20x20, 첫 고양이 고정 표시, 다채로운 색) --- */
+        const CAT_PALETTE = [
+            '#fde68a', '#fbcfe8', '#bae6fd', '#bbf7d0', '#ddd6fe',
+            '#fed7aa', '#a5f3fc', '#fecaca', '#d9f99d', '#e9d5ff',
+            '#fef08a', '#f5d0fe', '#99f6e4', '#c7d2fe', '#fed7aa',
+            '#fce7f3', '#dcfce7', '#e0f2fe', '#fef3c7', '#ede9fe'
+        ];
+
+        function buildCatPuzzle(level) {
+            const size = 20;
+            const rng = seededRandom(level * 9173 + 17);
+            const solution = Array.from({ length: size }, () => Array(size).fill(false));
+
+            // 20x20 유효 배치 생성 (행·열·주변 8칸 충돌 회피)
+            const rowsOrder = Array.from({ length: size }, (_, i) => i).sort(() => rng() - 0.5);
+            for (const r of rowsOrder) {
+                let placed = false;
+                const cols = Array.from({ length: size }, (_, i) => i).sort(() => rng() - 0.5);
+                for (const c of cols) {
+                    if (isSafeCatPos(solution, r, c, size)) {
+                        solution[r][c] = true;
+                        placed = true;
+                        break;
+                    }
+                }
+                if (!placed) {
+                    // 백트래킹 폴백
+                    for (let r2 = 0; r2 < size; r2++) {
+                        solution[r2].fill(false);
+                    }
+                    const shift = (level * 3 + 1) % size;
+                    for (let r2 = 0; r2 < size; r2++) {
+                        const c2 = (r2 * 7 + shift) % size;
+                        if (isSafeCatPos(solution, r2, c2, size)) {
+                            solution[r2][c2] = true;
+                        }
+                    }
+                    break;
+                }
+            }
+
+            // 고양이 위치 기준 20개 색깔 영역 형성
+            const cats = [];
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (solution[r][c]) cats.push({ r, c });
+                }
+            }
+            if (cats.length < size) {
+                for (let r = 0; r < size; r++) {
+                    if (!cats.some((p) => p.r === r)) {
+                        const fallbackC = (r * 3 + level) % size;
+                        solution[r][fallbackC] = true;
+                        cats.push({ r, c: fallbackC });
+                    }
+                }
+            }
+
+            const regions = Array.from({ length: size }, () => Array(size).fill(-1));
+            cats.slice(0, size).forEach((pos, idx) => {
+                regions[pos.r][pos.c] = idx;
+            });
+
+            let changed = true;
+            while (changed) {
+                changed = false;
+                for (let r = 0; r < size; r++) {
+                    for (let c = 0; c < size; c++) {
+                        if (regions[r][c] !== -1) continue;
+                        const dirs = [[1, 0], [-1, 0], [0, 1], [0, -1]].sort(() => rng() - 0.5);
+                        for (const [dr, dc] of dirs) {
+                            const nr = r + dr;
+                            const nc = c + dc;
+                            if (nr >= 0 && nr < size && nc >= 0 && nc < size && regions[nr][nc] !== -1) {
+                                regions[r][c] = regions[nr][nc];
+                                changed = true;
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (regions[r][c] === -1) {
+                        regions[r][c] = (r + c + level) % size;
+                    }
+                }
+            }
+
+            const firstCat = cats[0] || { r: 0, c: 0 };
+            return { size, solution, regions, firstCat };
+        }
+
+        function isSafeCatPos(grid, r, c, size) {
+            for (let i = 0; i < size; i++) {
+                if (grid[r][i] || grid[i][c]) return false;
+            }
+            for (let dr = -1; dr <= 1; dr++) {
+                for (let dc = -1; dc <= 1; dc++) {
+                    if (dr === 0 && dc === 0) continue;
+                    const nr = r + dr;
+                    const nc = c + dc;
+                    if (nr >= 0 && nr < size && nc >= 0 && nc < size && grid[nr][nc]) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
+
+        function initCatLevel(level, saved) {
+            const puzzle = buildCatPuzzle(level);
+            const size = puzzle.size;
+            const marks = saved && Array.isArray(saved.marks)
+                ? saved.marks
+                : Array.from({ length: size }, () => Array(size).fill(0));
+            marks[puzzle.firstCat.r][puzzle.firstCat.c] = 1; // 첫 고양이 고정 표시
+
+            catState = {
+                size,
+                regions: puzzle.regions,
+                solution: puzzle.solution,
+                firstCat: puzzle.firstCat,
+                marks // 0: 빈칸, 1: 고양이🐱, 2: 수동 X
+            };
+
+            document.getElementById('boardSizeBadge').textContent = `20×20 보드 · 20가지 색상 · 첫 고양이 고정`;
+            document.getElementById('gameControlGuide').innerHTML =
+                `<strong>조작법:</strong> 칸을 누르면 <strong>빈칸 → 🐱 고양이 → ❌ 메모</strong> 순으로 바뀝니다. (첫 번째 🐱는 고정 표시됨)`;
+            document.getElementById('sideRulesCard').innerHTML = `
+                <h4 class="font-jua text-base text-amber-950">🐱 고양이 스도쿠 규칙</h4>
+                <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4">
+                    <li><strong>같은 색깔 영역</strong>에는 고양이를 <strong>한 마리</strong>만 둘 수 있습니다.</li>
+                    <li>고양이가 있는 <strong>가로줄·세로줄</strong>에는 다른 고양이가 올 수 없습니다.</li>
+                    <li>고양이의 <strong>주변 8칸(대각선 포함)</strong>에는 고양이를 둘 수 없습니다.</li>
+                </ul>
+            `;
+            renderCatBoard();
+        }
+
+        function renderCatBoard() {
+            if (!catState) return;
+            const container = document.getElementById('catGridContainer');
+            if (!container) return;
+            const { size, regions, marks, firstCat } = catState;
+            container.style.gridTemplateColumns = `repeat(${size}, minmax(20px, 1fr))`;
+            container.innerHTML = '';
+
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    const regIdx = regions[r][c] % CAT_PALETTE.length;
+                    const isFixed = firstCat.r === r && firstCat.c === c;
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+                    cell.className = 'board-cell aspect-square flex items-center justify-center text-[11px] sm:text-xs font-black rounded-[3px]';
+                    cell.style.backgroundColor = CAT_PALETTE[regIdx];
+                    if (isFixed) {
+                        cell.style.boxShadow = 'inset 0 0 0 2px #b45309';
+                    }
+
+                    const val = marks[r][c];
+                    if (val === 1) {
+                        cell.textContent = '🐱';
+                    } else if (val === 2) {
+                        cell.textContent = '✕';
+                        cell.classList.add('text-rose-700');
+                    }
+
+                    cell.onclick = () => {
+                        if (isFixed) {
+                            showToast('첫 번째 고양이는 고정 표시되어 있습니다.');
+                            return;
+                        }
+                        marks[r][c] = (marks[r][c] + 1) % 3;
+                        saveCurrentGameState({ marks });
+                        renderCatBoard();
+                        checkCatWin();
+                    };
+                    container.appendChild(cell);
+                }
+            }
+        }
+
+        function checkCatWin() {
+            if (!catState) return;
+            const { size, regions, marks } = catState;
+            const rowCount = Array(size).fill(0);
+            const colCount = Array(size).fill(0);
+            const regCount = Array(size).fill(0);
+            const cats = [];
+
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (marks[r][c] === 1) {
+                        rowCount[r] += 1;
+                        colCount[c] += 1;
+                        regCount[regions[r][c]] += 1;
+                        cats.push({ r, c });
+                    }
+                }
+            }
+
+            if (cats.length !== size) return;
+            for (let i = 0; i < size; i++) {
+                if (rowCount[i] !== 1 || colCount[i] !== 1 || regCount[i] !== 1) return;
+            }
+            for (let i = 0; i < cats.length; i++) {
+                for (let j = i + 1; j < cats.length; j++) {
+                    if (Math.abs(cats[i].r - cats[j].r) <= 1 && Math.abs(cats[i].c - cats[j].c) <= 1) {
+                        return;
+                    }
+                }
+            }
+            completeCurrentLevel('20×20 고양이 배치 완료');
+        }
+
+        /* --- [2] 버스 구출하기 (20x20 주차장, 12대 버스, ⭐황금 구출 버스) --- */
+        const BUS_COLORS = [
+            '#ffffff', '#facc15', '#ef4444', '#f472b6',
+            '#22c55e', '#3b82f6', '#1e293b', '#fb923c',
+            '#a855f7', '#14b8a6', '#e2e8f0', '#eab308'
+        ];
+
+        function buildBusPuzzle(level) {
+            const size = 20;
+            const targetRow = 8 + (level % 4);
+            const rng = seededRandom(level * 4099 + 31);
+            const grid = Array.from({ length: size }, () => Array(size).fill(null));
+            const buses = [];
+
+            // 구출 대상 버스 (가로 3칸)
+            const targetStart = 2 + (level % 4);
+            const targetBus = {
+                id: 'target',
+                name: '⭐황금 구출 버스',
+                dir: 'H',
+                len: 3,
+                r: targetRow,
+                c: targetStart,
+                color: '#fbbf24',
+                isTarget: true
+            };
+            buses.push(targetBus);
+            for (let k = 0; k < targetBus.len; k++) grid[targetBus.r][targetBus.c + k] = targetBus.id;
+
+            // 출구 앞 통로를 막는 세로 장애 버스 배치
+            const blockerCol = Math.min(size - 2, targetStart + 4 + (level % 4));
+            const blockerLen = 3;
+            const blockerTop = Math.max(0, Math.min(size - blockerLen, targetRow - 1));
+            let blockerOk = true;
+            for (let dr = 0; dr < blockerLen; dr++) {
+                if (grid[blockerTop + dr][blockerCol] !== null) blockerOk = false;
+            }
+            if (blockerOk) {
+                const blockerBus = {
+                    id: 'b_blocker',
+                    name: '길막 버스',
+                    dir: 'V',
+                    len: blockerLen,
+                    r: blockerTop,
+                    c: blockerCol,
+                    color: '#ef4444',
+                    isTarget: false
+                };
+                buses.push(blockerBus);
+                for (let dr = 0; dr < blockerLen; dr++) grid[blockerTop + dr][blockerCol] = blockerBus.id;
+            }
+
+            // 총 12대 이상이 되도록 다양한 색상·크기 버스 추가
+            let attempts = 0;
+            while (buses.length < 13 && attempts < 400) {
+                attempts += 1;
+                const dir = rng() < 0.5 ? 'H' : 'V';
+                const len = rng() < 0.45 ? 3 : 2;
+                const r = dir === 'H' ? Math.floor(rng() * size) : Math.floor(rng() * (size - len + 1));
+                const c = dir === 'H' ? Math.floor(rng() * (size - len + 1)) : Math.floor(rng() * size);
+
+                // 구출 버스의 수평 탈출 경로(targetRow)는 비워둠
+                if (dir === 'H' && r === targetRow) continue;
+
+                let free = true;
+                for (let k = 0; k < len; k++) {
+                    const rr = dir === 'H' ? r : r + k;
+                    const cc = dir === 'H' ? c + k : c;
+                    if (grid[rr][cc] !== null) {
+                        free = false;
+                        break;
+                    }
+                }
+                if (!free) continue;
+
+                const idx = buses.length;
+                const bus = {
+                    id: `b_${idx}`,
+                    name: `버스 ${idx}`,
+                    dir,
+                    len,
+                    r,
+                    c,
+                    color: BUS_COLORS[idx % BUS_COLORS.length],
+                    isTarget: false
+                };
+                buses.push(bus);
+                for (let k = 0; k < len; k++) {
+                    const rr = dir === 'H' ? r : r + k;
+                    const cc = dir === 'H' ? c + k : c;
+                    grid[rr][cc] = bus.id;
+                }
+            }
+
+            return { size, targetRow, buses };
+        }
+
+        function initBusLevel(level, saved) {
+            const puzzle = buildBusPuzzle(level);
+            const buses = saved && Array.isArray(saved.buses) ? saved.buses : puzzle.buses;
+            const moves = saved && typeof saved.moves === 'number' ? saved.moves : 0;
+
+            busState = {
+                size: puzzle.size,
+                targetRow: puzzle.targetRow,
+                buses,
+                selectedId: 'target',
+                moves
+            };
+
+            document.getElementById('boardSizeBadge').textContent = `20×20 주차장 · ${buses.length}대 버스`;
+            document.getElementById('busMoveCount').textContent = String(moves);
+            document.getElementById('gameControlGuide').innerHTML =
+                `<strong>조작법:</strong> 버스를 누른 뒤 <strong>방향키(←↑↓→)</strong>로 밀거나 인접 빈칸을 눌러 이동하세요. <strong>⭐황금 구출 버스</strong>를 오른쪽 끝(열 17~19)으로 내보내면 탈출합니다!`;
+            document.getElementById('sideRulesCard').innerHTML = `
+                <h4 class="font-jua text-base text-sky-950">🚌 버스 구출하기 규칙</h4>
+                <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4">
+                    <li>가로 버스는 좌우로만, 세로 버스는 위아래로만 움직일 수 있습니다.</li>
+                    <li>다른 버스나 벽을 통과할 수 없습니다.</li>
+                    <li><strong>⭐황금 구출 버스</strong>가 오른쪽 출구 라인에 닿으면 클리어!</li>
+                </ul>
+            `;
+            renderBusBoard();
+        }
+
+        function tryMoveBus(busId, dr, dc) {
+            if (!busState) return false;
+            const bus = busState.buses.find((b) => b.id === busId);
+            if (!bus) return false;
+            if (bus.dir === 'H' && dr !== 0) return false;
+            if (bus.dir === 'V' && dc !== 0) return false;
+
+            const nr = bus.r + dr;
+            const nc = bus.c + dc;
+            const endR = bus.dir === 'V' ? nr + bus.len - 1 : nr;
+            const endC = bus.dir === 'H' ? nc + bus.len - 1 : nc;
+
+            if (nr < 0 || nc < 0 || endR >= busState.size || endC >= busState.size) return false;
+
+            const occ = new Set();
+            busState.buses.forEach((other) => {
+                if (other.id === bus.id) return;
+                for (let k = 0; k < other.len; k++) {
+                    const rr = other.dir === 'V' ? other.r + k : other.r;
+                    const cc = other.dir === 'H' ? other.c + k : other.c;
+                    occ.add(`${rr},${cc}`);
+                }
+            });
+
+            for (let k = 0; k < bus.len; k++) {
+                const rr = bus.dir === 'V' ? nr + k : nr;
+                const cc = bus.dir === 'H' ? nc + k : nc;
+                if (occ.has(`${rr},${cc}`)) return false;
+            }
+
+            bus.r = nr;
+            bus.c = nc;
+            busState.moves += 1;
+            document.getElementById('busMoveCount').textContent = String(busState.moves);
+            saveCurrentGameState({ buses: busState.buses, moves: busState.moves });
+            renderBusBoard();
+
+            if (bus.isTarget && bus.c + bus.len >= busState.size) {
+                completeCurrentLevel(`${busState.moves}회 이동`);
+            }
+            return true;
+        }
+
+        function renderBusBoard() {
+            if (!busState) return;
+            const container = document.getElementById('busGridContainer');
+            if (!container) return;
+            const { size, buses, selectedId } = busState;
+            container.className = 'relative w-full h-full grid bg-stone-700/80 rounded-xl overflow-hidden';
+            container.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+            container.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
+            container.innerHTML = '';
+
+            // 배경 칸 클릭 시 선택된 버스 이동 시도
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    const bgCell = document.createElement('button');
+                    bgCell.type = 'button';
+                    bgCell.className = 'border border-stone-600/30 w-full h-full';
+                    bgCell.onclick = () => {
+                        const sel = buses.find((b) => b.id === selectedId);
+                        if (!sel) return;
+                        if (sel.dir === 'H') {
+                            tryMoveBus(sel.id, 0, c < sel.c ? -1 : 1);
+                        } else {
+                            tryMoveBus(sel.id, 0, 0) || tryMoveBus(sel.id, r < sel.r ? -1 : 1, 0);
+                        }
+                    };
+                    container.appendChild(bgCell);
+                }
+            }
+
+            buses.forEach((b) => {
+                const el = document.createElement('button');
+                el.type = 'button';
+                const leftPct = (b.c / size) * 100;
+                const topPct = (b.r / size) * 100;
+                const widthPct = ((b.dir === 'H' ? b.len : 1) / size) * 100;
+                const heightPct = ((b.dir === 'V' ? b.len : 1) / size) * 100;
+
+                el.style.position = 'absolute';
+                el.style.left = `calc(${leftPct}% + 1px)`;
+                el.style.top = `calc(${topPct}% + 1px)`;
+                el.style.width = `calc(${widthPct}% - 2px)`;
+                el.style.height = `calc(${heightPct}% - 2px)`;
+                el.style.backgroundColor = b.color;
+                el.className = `rounded-md shadow flex items-center justify-center font-black text-[10px] transition-all z-10 ${
+                    b.id === selectedId ? 'ring-2 ring-cyan-300' : 'border border-stone-900/50'
+                }`;
+                const isDarkBg = b.color === '#1e293b' || b.color === '#ef4444' || b.color === '#3b82f6';
+                el.style.color = b.isTarget ? '#451a03' : (isDarkBg ? '#ffffff' : '#1c1917');
+                el.textContent = b.isTarget ? '⭐' : (b.dir === 'H' ? '↔' : '↕');
+
+                el.onclick = (ev) => {
+                    ev.stopPropagation();
+                    busState.selectedId = b.id;
+                    renderBusBoard();
+                };
+                container.appendChild(el);
+            });
+        }
+
+        /* --- [3] 노노그램 (9x9 시작 -> 단계별 확장) --- */
+        function computeLineClues(line) {
+            const res = [];
+            let count = 0;
+            for (const v of line) {
+                if (v) count += 1;
+                else if (count > 0) {
+                    res.push(count);
+                    count = 0;
+                }
+            }
+            if (count > 0) res.push(count);
+            return res.length > 0 ? res : [0];
+        }
+
+        function getNonoSizeForLevel(level) {
+            if (level <= 15) return 9;
+            if (level <= 35) return 11;
+            if (level <= 60) return 13;
+            if (level <= 85) return 16;
+            return 20;
+        }
+
+        function initNonoLevel(level, saved) {
+            const size = getNonoSizeForLevel(level);
+            const rng = seededRandom(level * 6133 + 53);
+            const solution = Array.from({ length: size }, (_, r) =>
+                Array.from({ length: size }, (__, c) => {
+                    const wave = Math.sin((r + level) * 0.65) + Math.cos((c * 0.75 - level * 0.35));
+                    return rng() < 0.48 || wave > 0.85;
+                })
+            );
+
+            const rowClues = solution.map((row) => computeLineClues(row));
+            const colClues = Array.from({ length: size }, (_, c) =>
+                computeLineClues(solution.map((row) => row[c]))
+            );
+
+            const marks = saved && Array.isArray(saved.marks) && saved.marks.length === size
+                ? saved.marks
+                : Array.from({ length: size }, () => Array(size).fill(0)); // 0: 빈칸, 1: 색칠, 2: X
+
+            nonoState = { size, solution, rowClues, colClues, marks };
+            document.getElementById('boardSizeBadge').textContent = `${size}×${size} 네모로직 · 가로·세로 숫자 단서`;
+            document.getElementById('gameControlGuide').innerHTML =
+                `<strong>조작법:</strong> 칸을 누르면 <strong>빈칸 → ■ 색칠 → ✕ 표시</strong> 순으로 전환됩니다.`;
+            document.getElementById('sideRulesCard').innerHTML = `
+                <h4 class="font-jua text-base text-emerald-950">💣 노노그램 규칙</h4>
+                <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4">
+                    <li>줄 끝의 숫자는 해당 줄에 <strong>연속으로 색칠된 칸의 길이</strong>를 뜻합니다.</li>
+                    <li>두 숫자 사이에는 최소 한 칸 이상의 빈칸이 있어야 합니다.</li>
+                </ul>
+            `;
+            renderNonoBoard();
+        }
+
+        function renderNonoBoard() {
+            if (!nonoState) return;
+            const container = document.getElementById('nonoBoardContainer');
+            if (!container) return;
+            const { size, rowClues, colClues, marks } = nonoState;
+            container.style.gridTemplateColumns = `auto repeat(${size}, 20px)`;
+            container.innerHTML = '';
+
+            // 좌상단 빈 코너
+            const corner = document.createElement('div');
+            corner.className = 'bg-emerald-900 rounded-tl-lg';
+            container.appendChild(corner);
+
+            // 상단 열 단서
+            for (let c = 0; c < size; c++) {
+                const topClue = document.createElement('div');
+                topClue.className = 'bg-emerald-100 text-emerald-950 text-[9px] font-bold flex flex-col items-center justify-end pb-0.5 leading-none border border-emerald-300/60 min-h-[44px]';
+                topClue.innerHTML = colClues[c].map((n) => `<span>${n}</span>`).join('');
+                container.appendChild(topClue);
+            }
+
+            // 행 단서 + 격자 칸
+            for (let r = 0; r < size; r++) {
+                const leftClue = document.createElement('div');
+                leftClue.className = 'bg-emerald-100 text-emerald-950 text-[9px] font-bold flex items-center justify-end pr-1 gap-0.5 border border-emerald-300/60 min-w-[42px]';
+                leftClue.textContent = rowClues[r].join(' ');
+                container.appendChild(leftClue);
+
+                for (let c = 0; c < size; c++) {
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+                    const v = marks[r][c];
+                    cell.className = `w-5 h-5 border border-emerald-800/30 flex items-center justify-center text-[10px] font-black ${
+                        v === 1 ? 'bg-emerald-600 text-white' : 'bg-white text-rose-600'
+                    }`;
+                    cell.textContent = v === 1 ? '■' : (v === 2 ? '✕' : '');
+                    cell.onclick = () => {
+                        marks[r][c] = (marks[r][c] + 1) % 3;
+                        saveCurrentGameState({ marks });
+                        renderNonoBoard();
+                        checkNonoWin();
+                    };
+                    container.appendChild(cell);
+                }
+            }
+        }
+
+        function checkNonoWin() {
+            if (!nonoState) return;
+            const { size, solution, marks } = nonoState;
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    const shouldFill = solution[r][c];
+                    const isFilled = marks[r][c] === 1;
+                    if (shouldFill !== isFilled) return;
+                }
+            }
+            completeCurrentLevel(`${nonoState.size}×${nonoState.size} 네모로직 완성`);
+        }
+
+        /* --- [4] 스도쿠 (9x9 시작 -> 단계별 확장) --- */
+        function getSudokuConfigForLevel(level) {
+            if (level <= 20) return { size: 9, blockRows: 3, blockCols: 3 };
+            if (level <= 45) return { size: 12, blockRows: 3, blockCols: 4 };
+            if (level <= 75) return { size: 15, blockRows: 3, blockCols: 5 };
+            return { size: 20, blockRows: 4, blockCols: 5 };
+        }
+
+        function initSudokuLevel(level, saved) {
+            const { size, blockRows, blockCols } = getSudokuConfigForLevel(level);
+            const solution = Array.from({ length: size }, (_, r) =>
+                Array.from({ length: size }, (__, c) => {
+                    const boxR = Math.floor(r / blockRows);
+                    const boxC = Math.floor(c / blockCols);
+                    const inBoxR = r % blockRows;
+                    const inBoxC = c % blockCols;
+                    return ((boxR * 3 + boxC + inBoxR * blockCols + inBoxC + level) % size) + 1;
+                })
+            );
+
+            const rng = seededRandom(level * 7717 + 71);
+            const givens = Array.from({ length: size }, () => Array(size).fill(false));
+            const grid = Array.from({ length: size }, () => Array(size).fill(0));
+
+            const keepRatio = level <= 20 ? 0.52 : (level <= 60 ? 0.44 : 0.36);
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (rng() < keepRatio) {
+                        givens[r][c] = true;
+                        grid[r][c] = solution[r][c];
+                    }
+                }
+            }
+
+            const curGrid = saved && Array.isArray(saved.grid) && saved.grid.length === size ? saved.grid : grid;
+            sudokuState = {
+                size,
+                blockRows,
+                blockCols,
+                solution,
+                givens,
+                grid: curGrid,
+                selected: { r: 0, c: 0 }
+            };
+
+            document.getElementById('boardSizeBadge').textContent = `${size}×${size} 스도쿠 (${blockRows}×${blockCols} 블록 · 1~${size} 숫자)`;
+            document.getElementById('gameControlGuide').innerHTML =
+                `<strong>조작법:</strong> 칸을 선택한 뒤 아래 숫자패드(1~${size})로 숫자를 입력하세요.`;
+            document.getElementById('sideRulesCard').innerHTML = `
+                <h4 class="font-jua text-base text-violet-950">🔢 스도쿠 규칙</h4>
+                <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4">
+                    <li>각 가로줄과 세로줄에 <strong>1부터 ${size}까지</strong> 숫자가 한 번씩 들어가야 합니다.</li>
+                    <li>굵은 테두리의 <strong>${blockRows}×${blockCols} 블록</strong> 안에도 숫자가 중복 없이 채워져야 합니다.</li>
+                </ul>
+            `;
+
+            const pad = document.getElementById('sudokuNumPad');
+            if (pad) {
+                pad.innerHTML = '';
+                for (let n = 1; n <= size; n++) {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = 'w-7 h-7 rounded-lg bg-violet-100 hover:bg-violet-200 text-violet-950 font-bold text-xs border border-violet-300';
+                    btn.textContent = String(n);
+                    btn.onclick = () => setSudokuNumber(n);
+                    pad.appendChild(btn);
+                }
+                const clr = document.createElement('button');
+                clr.type = 'button';
+                clr.className = 'px-2.5 h-7 rounded-lg bg-stone-100 hover:bg-stone-200 text-stone-700 font-bold text-xs border border-stone-300';
+                clr.textContent = '지움';
+                clr.onclick = () => setSudokuNumber(0);
+                pad.appendChild(clr);
+            }
+
+            renderSudokuBoard();
+        }
+
+        function setSudokuNumber(num) {
+            if (!sudokuState) return;
+            const { r, c } = sudokuState.selected;
+            if (sudokuState.givens[r][c]) {
+                showToast('기본 제공 숫자는 바꿀 수 없습니다.');
+                return;
+            }
+            sudokuState.grid[r][c] = num;
+            saveCurrentGameState({ grid: sudokuState.grid });
+            renderSudokuBoard();
+            checkSudokuWin();
+        }
+
+        function renderSudokuBoard() {
+            if (!sudokuState) return;
+            const container = document.getElementById('sudokuGridContainer');
+            if (!container) return;
+            const { size, blockRows, blockCols, givens, grid, selected } = sudokuState;
+            container.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+            container.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
+            container.innerHTML = '';
+
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    const isSel = selected.r === r && selected.c === c;
+                    const isGiven = givens[r][c];
+                    const bRight = (c + 1) % blockCols === 0 && c < size - 1 ? 'border-r-2 border-r-violet-900' : 'border-r border-stone-200';
+                    const bBottom = (r + 1) % blockRows === 0 && r < size - 1 ? 'border-b-2 border-b-violet-900' : 'border-b border-stone-200';
+
+                    const cell = document.createElement('button');
+                    cell.type = 'button';
+                    cell.className = `flex items-center justify-center text-[10px] font-black ${bRight} ${bBottom} ${
+                        isSel ? 'bg-violet-200' : (isGiven ? 'bg-violet-50/80 text-violet-950' : 'bg-white text-violet-700')
+                    }`;
+                    cell.textContent = grid[r][c] > 0 ? String(grid[r][c]) : '';
+                    cell.onclick = () => {
+                        sudokuState.selected = { r, c };
+                        renderSudokuBoard();
+                    };
+                    container.appendChild(cell);
+                }
+            }
+        }
+
+        function checkSudokuWin() {
+            if (!sudokuState) return;
+            const { size, solution, grid } = sudokuState;
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    if (grid[r][c] !== solution[r][c]) return;
+                }
+            }
+            completeCurrentLevel(`${sudokuState.size}×${sudokuState.size} 스도쿠 완료`);
+        }
+
+        /* --- [5] 슬라이딩 퍼즐 (4x4 15타일 시작 -> 5x5 24타일 확장) --- */
+        function initSlideLevel(level, saved) {
+            const size = level <= 40 ? 4 : 5;
+            const tileCount = size * size - 1;
+            const totalCells = size * size;
+            const goal = Array.from({ length: totalCells }, (_, i) => (i < tileCount ? i + 1 : 0));
+
+            let arr = saved && Array.isArray(saved.tiles) && saved.tiles.length === totalCells
+                ? saved.tiles.slice()
+                : goal.slice();
+
+            if (!saved) {
+                const rng = seededRandom(level * 8237 + 97);
+                let emptyIdx = arr.indexOf(0);
+                const shuffles = 20 + (level % 30);
+                for (let s = 0; s < shuffles; s++) {
+                    const r = Math.floor(emptyIdx / size);
+                    const c = emptyIdx % size;
+                    const neighbors = [];
+                    if (r > 0) neighbors.push((r - 1) * size + c);
+                    if (r < size - 1) neighbors.push((r + 1) * size + c);
+                    if (c > 0) neighbors.push(r * size + (c - 1));
+                    if (c < size - 1) neighbors.push(r * size + (c + 1));
+                    const pick = neighbors[Math.floor(rng() * neighbors.length)];
+                    [arr[emptyIdx], arr[pick]] = [arr[pick], arr[emptyIdx]];
+                    emptyIdx = pick;
+                }
+            }
+
+            const moves = saved && typeof saved.moves === 'number' ? saved.moves : 0;
+            slideState = { size, tileCount, goal, tiles: arr, moves };
+
+            document.getElementById('boardSizeBadge').textContent = `${size}×${size} 슬라이딩 퍼즐 · 1~${tileCount} 정렬`;
+            document.getElementById('slideGoalLabel').textContent = `🎯 목표: 1번부터 ${tileCount}번까지 차례대로 정렬!`;
+            document.getElementById('slideMoveCount').textContent = String(moves);
+            document.getElementById('gameControlGuide').innerHTML =
+                `<strong>조작법:</strong> 빈칸 옆의 숫자 타일(1~${tileCount})을 누르면 빈칸으로 이동합니다. 제자리에 맞으면 초록색으로 표시됩니다!`;
+            document.getElementById('sideRulesCard').innerHTML = `
+                <h4 class="font-jua text-base text-rose-950">🧩 슬라이딩 퍼즐 규칙</h4>
+                <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4">
+                    <li>빈칸과 상하좌우로 맞닿은 타일을 눌러 빈칸으로 옮깁니다.</li>
+                    <li><strong>1번부터 ${tileCount}번까지</strong> 순서대로 정렬하면 단계가 완료됩니다.</li>
+                </ul>
+            `;
+            renderSlideBoard();
+        }
+
+        function renderSlideBoard() {
+            if (!slideState) return;
+            const container = document.getElementById('slideGridContainer');
+            if (!container) return;
+            const { size, tiles, moves } = slideState;
+            container.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
+            container.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
+            container.innerHTML = '';
+
+            const emptyIdx = tiles.indexOf(0);
+            const er = Math.floor(emptyIdx / size);
+            const ec = emptyIdx % size;
+
+            tiles.forEach((val, idx) => {
+                const r = Math.floor(idx / size);
+                const c = idx % size;
+                const isAdjacent = (Math.abs(r - er) + Math.abs(c - ec)) === 1;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+
+                if (val === 0) {
+                    btn.className = 'rounded-[3px] bg-rose-950/60 border border-rose-800/40';
+                } else {
+                    const isRightSpot = val === idx + 1;
+                    btn.className = `rounded-lg font-black text-2xl sm:text-3xl leading-none flex items-center justify-center transition ${
+                        isRightSpot
+                            ? 'bg-emerald-500 text-white'
+                            : (isAdjacent ? 'bg-rose-100 hover:bg-rose-200 text-rose-950' : 'bg-white text-stone-700')
+                    }`;
+                    btn.textContent = String(val);
+                    btn.onclick = () => {
+                        if (!isAdjacent) return;
+                        [slideState.tiles[idx], slideState.tiles[emptyIdx]] = [slideState.tiles[emptyIdx], slideState.tiles[idx]];
+                        slideState.moves += 1;
+                        document.getElementById('slideMoveCount').textContent = String(slideState.moves);
+                        saveCurrentGameState({ tiles: slideState.tiles, moves: slideState.moves });
+                        renderSlideBoard();
+                        checkSlideWin();
+                    };
+                }
+                container.appendChild(btn);
+            });
+        }
+
+        function checkSlideWin() {
+            if (!slideState) return;
+            for (let i = 0; i < slideState.tileCount; i++) {
+                if (slideState.tiles[i] !== i + 1) return;
+            }
+            completeCurrentLevel(`${slideState.moves}회 이동`);
+        }
+
+        /* --- [5-2] 펭귄 계단 오르기 (1~100단계) --- */
+        function initPenguinLevel(level, saved) {
+            const targetSteps = 12 + level * 2;
+            const rng = seededRandom(level * 5501 + 13);
+            // 각 계단(stepIndex)에서 오른손(1) / 왼손(-1) 방향 계단 존재 여부
+            const stepDirs = [];
+            let curSide = 1;
+            for (let i = 0; i <= targetSteps + 10; i++) {
+                if (rng() < 0.34) curSide *= -1;
+                stepDirs.push(curSide);
+            }
+
+            const stepsClimbed = saved && typeof saved.stepsClimbed === 'number' ? saved.stepsClimbed : 0;
+            const facing = saved && (saved.facing === 1 || saved.facing === -1) ? saved.facing : stepDirs[0];
+
+            penguinState = {
+                targetSteps,
+                stepsClimbed,
+                facing,
+                stepDirs,
+                statusText: '계단을 올라 목표에 도달하세요!'
+            };
+
+            document.getElementById('boardSizeBadge').textContent = `목표 계단: ${targetSteps}칸 · 펭귄 계단 오르기`;
+            document.getElementById('gameControlGuide').innerHTML =
+                `<strong>조작법:</strong> <strong>🔄 방향 전환(←/→/A/D)</strong>으로 계단 방향을 맞추고, <strong>⬆️ 계단 오르기(↑/Space/W)</strong>로 올라가세요!`;
+            document.getElementById('sideRulesCard').innerHTML = `
+                <h4 class="font-jua text-base text-cyan-950">🐧 펭귄 계단 오르기 규칙</h4>
+                <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4">
+                    <li>다음 계단이 <strong>오른쪽(▶)</strong>인지 <strong>왼쪽(◀)</strong>인지 확인하세요.</li>
+                    <li>방향키(←/→/A/D)나 방향 전환 버튼으로 시선을 맞춘 뒤 오르세요.</li>
+                    <li>목표 계단 수에 도달하면 단계 클리어!</li>
+                </ul>
+            `;
+            drawPenguinCanvas();
+        }
+
+        function stepPenguinAction(action) {
+            if (!penguinState) return;
+            if (action === 'turn' || action === 'left' || action === 'right') {
+                if (action === 'left') {
+                    penguinState.facing = -1;
+                } else if (action === 'right') {
+                    penguinState.facing = 1;
+                } else {
+                    penguinState.facing *= -1;
+                }
+                penguinState.statusText = penguinState.facing === 1 ? '오른쪽(▶) 바라보는 중' : '왼쪽(◀) 바라보는 중';
+            } else if (action === 'climb') {
+                const nextStepIdx = penguinState.stepsClimbed;
+                const expectedDir = penguinState.stepDirs[nextStepIdx] || 1;
+                if (penguinState.facing === expectedDir) {
+                    penguinState.stepsClimbed += 1;
+                    penguinState.statusText = `잘했어요! ${penguinState.stepsClimbed}/${penguinState.targetSteps} 계단`;
+                } else {
+                    penguinState.stepsClimbed = Math.max(0, penguinState.stepsClimbed - 1);
+                    penguinState.statusText = '계단 방향이 달라 한 칸 미끄러졌어요!';
+                    showToast('계단 방향을 먼저 전환해 보세요!');
+                }
+            }
+
+            saveCurrentGameState({
+                stepsClimbed: penguinState.stepsClimbed,
+                facing: penguinState.facing
+            });
+            drawPenguinCanvas();
+
+            if (penguinState.stepsClimbed >= penguinState.targetSteps) {
+                completeCurrentLevel(`${penguinState.targetSteps}계단 등반`);
+            }
+        }
+        window.stepPenguinAction = stepPenguinAction;
+
+        function stopPenguinLoop() {
+            if (penguinRafId) {
+                cancelAnimationFrame(penguinRafId);
+                penguinRafId = null;
+            }
+        }
+        window.stopPenguinLoop = stopPenguinLoop;
+
+        function drawPenguinCanvas() {
+            const canvas = document.getElementById('penguinCanvas');
+            if (!canvas || !penguinState) return;
+            const rect = canvas.getBoundingClientRect();
+            const w = Math.max(280, Math.floor(rect.width || 560));
+            const h = Math.max(280, Math.floor(rect.height || 380));
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, w, h);
+
+            const grad = ctx.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, '#e0f2fe');
+            grad.addColorStop(1, '#bae6fd');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            const dirLabel = penguinState.facing === 1 ? '▶ 오른쪽' : '◀ 왼쪽';
+            ctx.fillStyle = '#0c4a6e';
+            ctx.font = 'bold 15px "Noto Sans KR", sans-serif';
+            ctx.fillText(`진행: ${penguinState.stepsClimbed} / ${penguinState.targetSteps} 계단 · 시선: ${dirLabel}`, 16, 28);
+
+            const stepW = Math.max(54, Math.min(86, Math.floor(w / 6.5)));
+            const stepH = Math.max(24, Math.min(34, Math.floor((h - 90) / 10)));
+            const baseY = h - 54;
+
+            // 현재 위치부터 위쪽 계단 10개 렌더링 (펭귄 발밑 계단부터 위로 올라감)
+            let curX = w / 2;
+            let curY = baseY;
+            for (let i = penguinState.stepsClimbed; i < penguinState.stepsClimbed + 10; i++) {
+                const dir = penguinState.stepDirs[i] || 1;
+                const nextX = curX + dir * stepW;
+                const nextY = curY - stepH;
+
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(nextX - stepW / 2, nextY, stepW, 12, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#0369a1';
+                ctx.font = 'bold 11px "Noto Sans KR", sans-serif';
+                ctx.fillText(dir === 1 ? '▶' : '◀', nextX - 5, nextY + 10);
+
+                curX = nextX;
+                curY = nextY;
+            }
+
+            // 펭귄 발밑 현재 계단과 그 위에 올라탄 펭귄 캐릭터 그리기 (바라보는 방향 반영)
+            ctx.fillStyle = '#38bdf8';
+            ctx.strokeStyle = '#0369a1';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(w / 2 - stepW / 2, baseY, stepW, 12, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.save();
+            ctx.translate(w / 2, baseY - 16);
+            if (penguinState.facing === -1) {
+                ctx.scale(-1, 1);
+            }
+            ctx.font = '34px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('🐧', 0, 0);
+            ctx.restore();
+        }
+
+        function stepPenguinAction(action) {
+            if (!penguinState) return;
+            if (action === 'turn') {
+                penguinState.facing *= -1;
+                penguinState.statusText = penguinState.facing === 1 ? '오른쪽(▶) 바라보는 중' : '왼쪽(◀) 바라보는 중';
+            } else if (action === 'climb') {
+                const nextStepIdx = penguinState.stepsClimbed;
+                const expectedDir = penguinState.stepDirs[nextStepIdx] || 1;
+                if (penguinState.facing === expectedDir) {
+                    penguinState.stepsClimbed += 1;
+                    penguinState.statusText = `잘했어요! ${penguinState.stepsClimbed}/${penguinState.targetSteps} 계단`;
+                } else {
+                    penguinState.stepsClimbed = Math.max(0, penguinState.stepsClimbed - 1);
+                    penguinState.statusText = '계단 방향이 달라 한 칸 미끄러졌어요!';
+                    showToast('계단 방향을 먼저 전환해 보세요!');
+                }
+            }
+
+            saveCurrentGameState({
+                stepsClimbed: penguinState.stepsClimbed,
+                facing: penguinState.facing
+            });
+            drawPenguinCanvas();
+
+            if (penguinState.stepsClimbed >= penguinState.targetSteps) {
+                completeCurrentLevel(`${penguinState.targetSteps}계단 등반`);
+            }
+        }
+        window.stepPenguinAction = stepPenguinAction;
+
+        function stopPenguinLoop() {
+            if (penguinRafId) {
+                cancelAnimationFrame(penguinRafId);
+                penguinRafId = null;
+            }
+        }
+        window.stopPenguinLoop = stopPenguinLoop;
+
+        function drawPenguinCanvas() {
+            const canvas = document.getElementById('penguinCanvas');
+            if (!canvas || !penguinState) return;
+            const rect = canvas.getBoundingClientRect();
+            const w = Math.max(280, Math.floor(rect.width || 560));
+            const h = Math.max(280, Math.floor(rect.height || 380));
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, w, h);
+
+            const grad = ctx.createLinearGradient(0, 0, 0, h);
+            grad.addColorStop(0, '#e0f2fe');
+            grad.addColorStop(1, '#bae6fd');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, w, h);
+
+            ctx.fillStyle = '#0c4a6e';
+            ctx.font = 'bold 15px "Noto Sans KR", sans-serif';
+            ctx.fillText(`진행: ${penguinState.stepsClimbed} / ${penguinState.targetSteps} 계단`, 16, 28);
+
+            const stepW = Math.max(54, Math.min(86, Math.floor(w / 6.5)));
+            const stepH = Math.max(24, Math.min(34, Math.floor((h - 90) / 10)));
+            const baseY = h - 54;
+
+            // 현재 위치부터 위쪽 계단 10개 렌더링 (펭귄 발밑 계단부터 위로 올라감)
+            let curX = w / 2;
+            let curY = baseY;
+            for (let i = penguinState.stepsClimbed; i < penguinState.stepsClimbed + 10; i++) {
+                const dir = penguinState.stepDirs[i] || 1;
+                const nextX = curX + dir * stepW;
+                const nextY = curY - stepH;
+
+                ctx.fillStyle = '#ffffff';
+                ctx.strokeStyle = '#0284c7';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.roundRect(nextX - stepW / 2, nextY, stepW, 12, 5);
+                ctx.fill();
+                ctx.stroke();
+
+                ctx.fillStyle = '#0369a1';
+                ctx.font = 'bold 11px "Noto Sans KR", sans-serif';
+                ctx.fillText(dir === 1 ? '▶' : '◀', nextX - 5, nextY + 10);
+
+                curX = nextX;
+                curY = nextY;
+            }
+
+            // 펭귄 발밑 현재 계단과 그 위에 올라탄 펭귄 캐릭터 그리기
+            ctx.fillStyle = '#38bdf8';
+            ctx.strokeStyle = '#0369a1';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.roundRect(w / 2 - stepW / 2, baseY, stepW, 12, 5);
+            ctx.fill();
+            ctx.stroke();
+
+            ctx.font = '34px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText('🐧', w / 2, baseY - 2);
+            ctx.textAlign = 'start';
+        }
+
+        /* --- [6] 슈퍼마리오 어드벤처 (코인·거북이·거인·폭탄·스타 + 우측 실시간 보상) --- */
+        const marioInput = { left: false, right: false, jump: false };
+
+        function setMarioInput(key, val) {
+            marioInput[key] = !!val;
+        }
+        window.setMarioInput = setMarioInput;
+
+        function appendMarioRewardLog(badgeText, detailText) {
+            const logBox = document.getElementById('marioRewardLog');
+            if (!logBox) return;
+            if (logBox.querySelector('p.text-stone-400')) {
+                logBox.innerHTML = '';
+            }
+            const item = document.createElement('div');
+            item.className = 'flex items-center justify-between bg-white px-2.5 py-1.5 rounded-xl border border-amber-200/80';
+            item.innerHTML = `<span class="font-bold text-stone-800">${badgeText}</span><span class="text-amber-700 font-bold">${detailText}</span>`;
+            logBox.prepend(item);
+        }
+
+        function syncMarioRightPanel() {
+            if (!marioState) return;
+            const badge = document.getElementById('marioScoreBadge');
+            if (badge) {
+                badge.textContent = `🪙 ${marioState.coins} · ${marioState.score}점`;
+            }
+
+            const effBox = document.getElementById('marioActiveEffectsBox');
+            if (effBox) {
+                const tags = [];
+                if (marioState.giantTimer > 0) {
+                    tags.push(`<span class="text-xs bg-red-100 text-red-800 px-2.5 py-1 rounded-full font-black">🍄 거인 모드 (${marioState.giantTimer.toFixed(1)}s)</span>`);
+                }
+                if (marioState.starTimer > 0) {
+                    tags.push(`<span class="text-xs bg-yellow-100 text-yellow-800 px-2.5 py-1 rounded-full font-black">⭐ 무적 스타 (${marioState.starTimer.toFixed(1)}s)</span>`);
+                }
+                if (tags.length === 0) {
+                    tags.push(`<span class="text-xs bg-stone-100 text-stone-700 px-2.5 py-1 rounded-full font-bold">👟 기본 모험가 (거북이 ${marioState.turtlesDefeated}마리 처치)</span>`);
+                }
+                effBox.innerHTML = tags.join('');
+            }
+        }
+
+        function initMarioLevel(level, saved) {
+            const worldWidth = 1700 + level * 25;
+            const groundY = 300;
+            const rng = seededRandom(level * 3319 + 7);
+
+            const platforms = [
+                { x: 220, y: groundY - 65, w: 120, h: 20 },
+                { x: 460, y: groundY - 110, w: 140, h: 20 },
+                { x: 740, y: groundY - 75, w: 130, h: 20 },
+                { x: 1020, y: groundY - 120, w: 150, h: 20 },
+                { x: 1320, y: groundY - 80, w: 140, h: 20 }
+            ];
+
+            const items = [];
+            const itemTypes = ['coin', 'giant', 'bomb', 'star'];
+            for (let x = 250; x < worldWidth - 220; x += 150) {
+                const t = itemTypes[Math.floor(rng() * itemTypes.length)];
+                const y = (t === 'coin') ? groundY - 95 : groundY - 40;
+                items.push({ x, y, type: t, collected: false });
+            }
+
+            const turtles = [];
+            for (let x = 360; x < worldWidth - 260; x += 260) {
+                turtles.push({
+                    x,
+                    y: groundY - 28,
+                    w: 28,
+                    h: 28,
+                    vx: (rng() < 0.5 ? -1 : 1) * (1.1 + (level % 5) * 0.15),
+                    alive: true
+                });
+            }
+
+            marioState = {
+                worldWidth,
+                groundY,
+                flagX: worldWidth - 110,
+                px: saved && typeof saved.px === 'number' ? saved.px : 60,
+                py: groundY - 34,
+                vx: 0,
+                vy: 0,
+                onGround: true,
+                coins: saved && typeof saved.coins === 'number' ? saved.coins : 0,
+                score: saved && typeof saved.score === 'number' ? saved.score : 0,
+                turtlesDefeated: 0,
+                giantTimer: 0,
+                starTimer: 0,
+                platforms,
+                items,
+                turtles
+            };
+
+            const logBox = document.getElementById('marioRewardLog');
+            if (logBox) {
+                logBox.innerHTML = `<p class="text-stone-500 text-center py-1">🪙코인 · 🐢거북이 · 🍄거인 · 💣폭탄 · ⭐스타 효과를 획득해 보세요!</p>`;
+            }
+
+            document.getElementById('boardSizeBadge').textContent = `슈퍼마리오 Lv.${level} · 깃발(🚩)까지 전진`;
+            document.getElementById('gameControlGuide').innerHTML =
+                `<strong>조작법:</strong> <strong>← →(A/D)</strong> 이동, <strong>↑ / Space / W</strong> 점프 · 거북이(🐢)는 위에서 밟거나 거인/스타 상태로 통과하세요!`;
+            document.getElementById('sideRulesCard').innerHTML = `
+                <h4 class="font-jua text-base text-red-950">🍄 아이템 &amp; 효과 안내</h4>
+                <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4">
+                    <li><strong>🪙 코인:</strong> +100점 및 코인 적립</li>
+                    <li><strong>🍄 거인 버섯:</strong> 몸집 확대(5초) · 거북이 돌파 및 +200점</li>
+                    <li><strong>💣 폭탄:</strong> 주변 거북이 정리 및 +150점 보너스</li>
+                    <li><strong>⭐ 무적 스타:</strong> 무적 보호막(5초) 및 +250점</li>
+                </ul>
+            `;
+
+            syncMarioRightPanel();
+            startMarioLoop();
+        }
+
+        function stopMarioLoop() {
+            if (marioRafId) {
+                cancelAnimationFrame(marioRafId);
+                marioRafId = null;
+            }
+        }
+        window.stopMarioLoop = stopMarioLoop;
+
+        function startMarioLoop() {
+            stopMarioLoop();
+            let lastTime = performance.now();
+
+            function tick(now) {
+                const dt = Math.min(0.05, (now - lastTime) / 1000);
+                lastTime = now;
+                updateMarioPhysics(dt);
+                drawMarioCanvas();
+                if (marioState && !marioState.finished) {
+                    marioRafId = requestAnimationFrame(tick);
+                }
+            }
+            marioRafId = requestAnimationFrame(tick);
+        }
+
+        function updateMarioPhysics(dt) {
+            if (!marioState || marioState.finished) return;
+
+            if (marioState.giantTimer > 0) {
+                marioState.giantTimer = Math.max(0, marioState.giantTimer - dt);
+                syncMarioRightPanel();
+            }
+            if (marioState.starTimer > 0) {
+                marioState.starTimer = Math.max(0, marioState.starTimer - dt);
+                syncMarioRightPanel();
+            }
+
+            const speed = 240;
+            if (marioInput.left) marioState.vx = -speed;
+            else if (marioInput.right) marioState.vx = speed;
+            else marioState.vx = 0;
+
+            if (marioInput.jump && marioState.onGround) {
+                marioState.vy = -470;
+                marioState.onGround = false;
+            }
+
+            marioState.vy += 1180 * dt;
+            marioState.px = Math.max(10, Math.min(marioState.worldWidth - 30, marioState.px + marioState.vx * dt));
+            marioState.py += marioState.vy * dt;
+
+            const charH = marioState.giantTimer > 0 ? 48 : 34;
+            const charW = marioState.giantTimer > 0 ? 38 : 28;
+
+            marioState.onGround = false;
+            if (marioState.py + charH >= marioState.groundY) {
+                marioState.py = marioState.groundY - charH;
+                marioState.vy = 0;
+                marioState.onGround = true;
+            }
+
+            // 아이템 획득 판정 및 우측 보상 즉시 반영
+            marioState.items.forEach((it) => {
+                if (it.collected) return;
+                const dx = Math.abs((marioState.px + charW / 2) - (it.x + 12));
+                const dy = Math.abs((marioState.py + charH / 2) - (it.y + 12));
+                if (dx < 28 && dy < 28) {
+                    it.collected = true;
+                    if (it.type === 'coin') {
+                        marioState.coins += 1;
+                        marioState.score += 100;
+                        appendMarioRewardLog('🪙 코인 획득', '+100점');
+                    } else if (it.type === 'giant') {
+                        marioState.giantTimer = 5.0;
+                        marioState.score += 200;
+                        appendMarioRewardLog('🍄 거인 버섯 효과', '크기 확대 · +200점');
+                    } else if (it.type === 'bomb') {
+                        marioState.score += 150;
+                        let blown = 0;
+                        marioState.turtles.forEach((t) => {
+                            if (t.alive && Math.abs(t.x - marioState.px) < 220) {
+                                t.alive = false;
+                                blown += 1;
+                                marioState.turtlesDefeated += 1;
+                            }
+                        });
+                        appendMarioRewardLog('💣 폭탄 효과', `주변 거북이 ${blown}마리 제거 · +150점`);
+                    } else if (it.type === 'star') {
+                        marioState.starTimer = 5.0;
+                        marioState.score += 250;
+                        appendMarioRewardLog('⭐ 무적 스타 효과', '무적 보호막 · +250점');
+                    }
+                    syncMarioRightPanel();
+                }
+            });
+
+            // 거북이 이동 및 충돌 처리
+            marioState.turtles.forEach((t) => {
+                if (!t.alive) return;
+                t.x += t.vx;
+                if (t.x < 180 || t.x > marioState.worldWidth - 180) t.vx *= -1;
+
+                const overlapX = marioState.px + charW > t.x && marioState.px < t.x + t.w;
+                const overlapY = marioState.py + charH > t.y && marioState.py < t.y + t.h;
+                if (overlapX && overlapY) {
+                    const stomped = marioState.vy > 0 && marioState.py + charH - marioState.vy * dt <= t.y + 10;
+                    if (stomped || marioState.giantTimer > 0 || marioState.starTimer > 0) {
+                        t.alive = false;
+                        marioState.turtlesDefeated += 1;
+                        marioState.score += 150;
+                        if (stomped) marioState.vy = -260;
+                        appendMarioRewardLog('🐢 거북이 처치', '+150점');
+                        syncMarioRightPanel();
+                    } else {
+                        marioState.px = Math.max(40, marioState.px - 70);
+                        appendMarioRewardLog('💥 거북이 충돌', '뒤로 밀림');
+                        showToast('거북이를 위에서 밟거나 거인/스타 아이템을 활용해 보세요!');
+                    }
+                }
+            });
+
+            // 깃발 도달 체크
+            if (marioState.px + charW >= marioState.flagX) {
+                marioState.finished = true;
+                completeCurrentLevel(`🪙${marioState.coins} · ${marioState.score}점`);
+            }
+        }
+
+        function drawMarioCanvas() {
+            const canvas = document.getElementById('marioCanvas');
+            if (!canvas || !marioState) return;
+            const rect = canvas.getBoundingClientRect();
+            const w = Math.max(300, Math.floor(rect.width || 640));
+            const h = Math.max(300, Math.floor(rect.height || 380));
+            if (canvas.width !== w || canvas.height !== h) {
+                canvas.width = w;
+                canvas.height = h;
+            }
+
+            const ctx = canvas.getContext('2d');
+            ctx.clearRect(0, 0, w, h);
+
+            const scaleY = h / 380;
+            const groundPixelY = marioState.groundY * scaleY;
+            const camX = Math.max(0, Math.min(marioState.worldWidth - w, marioState.px - w * 0.32));
+
+            // 하늘 & 땅
+            ctx.fillStyle = '#bae6fd';
+            ctx.fillRect(0, 0, w, groundPixelY);
+            ctx.fillStyle = '#65a30d';
+            ctx.fillRect(0, groundPixelY, w, 12 * scaleY);
+            ctx.fillStyle = '#92400e';
+            ctx.fillRect(0, groundPixelY + 12 * scaleY, w, h - groundPixelY);
+
+            // 발판
+            ctx.fillStyle = '#d97706';
+            marioState.platforms.forEach((p) => {
+                ctx.fillRect(p.x - camX, p.y * scaleY, p.w, p.h * scaleY);
+            });
+
+            // 아이템
+            const itemEmojiMap = { coin: '🪙', giant: '🍄', bomb: '💣', star: '⭐' };
+            ctx.font = `${Math.round(22 * scaleY)}px sans-serif`;
+            marioState.items.forEach((it) => {
+                if (it.collected) return;
+                ctx.fillText(itemEmojiMap[it.type] || '🪙', it.x - camX, it.y * scaleY + 16 * scaleY);
+            });
+
+            // 거북이
+            marioState.turtles.forEach((t) => {
+                if (!t.alive) return;
+                ctx.fillText('🐢', t.x - camX, (t.y + t.h) * scaleY);
+            });
+
+            // 깃발
+            ctx.fillText('🚩', marioState.flagX - camX, groundPixelY - 6);
+
+            // 귀여운 캐릭터(🦊/🧒) 렌더링 (거인 상태면 확대)
+            const isGiant = marioState.giantTimer > 0;
+            const fontSize = Math.round((isGiant ? 44 : 30) * scaleY);
+            ctx.font = `${fontSize}px sans-serif`;
+            const drawX = marioState.px - camX;
+            const drawY = (marioState.py + (isGiant ? 44 : 30)) * scaleY;
+            ctx.fillText(isGiant ? '🐻' : '🧒', drawX, drawY);
+        }
+
+        /* --- 단계별 힌트 (3회) --- */
+        function giveHint() {
+            if (!currentStudent) return;
+            const used = getHintUsed(activeGameId, activeLevel);
+            if (used >= MAX_HINTS) {
+                showToast('이번 단계의 힌트(3/3)를 모두 사용했습니다.');
+                return;
+            }
+
+            if (activeGameId === 'cat' && catState) {
+                const { size, solution, marks } = catState;
+                let placed = false;
+                for (let r = 0; r < size && !placed; r++) {
+                    for (let c = 0; c < size && !placed; c++) {
+                        if (solution[r][c] && marks[r][c] !== 1) {
+                            marks[r][c] = 1;
+                            placed = true;
+                            saveCurrentGameState({ marks });
+                            renderCatBoard();
+                            checkCatWin();
+                        }
+                    }
+                }
+            } else if (activeGameId === 'bus' && busState) {
+                const target = busState.buses.find((b) => b.isTarget);
+                if (target) {
+                    busState.selectedId = target.id;
+                    tryMoveBus(target.id, 0, 1);
+                }
+            } else if (activeGameId === 'nono' && nonoState) {
+                const { size, solution, marks } = nonoState;
+                let done = false;
+                for (let r = 0; r < size && !done; r++) {
+                    for (let c = 0; c < size && !done; c++) {
+                        if (solution[r][c] && marks[r][c] !== 1) {
+                            marks[r][c] = 1;
+                            done = true;
+                            saveCurrentGameState({ marks });
+                            renderNonoBoard();
+                            checkNonoWin();
+                        }
+                    }
+                }
+            } else if (activeGameId === 'sudoku' && sudokuState) {
+                const { size, solution, grid } = sudokuState;
+                let done = false;
+                for (let r = 0; r < size && !done; r++) {
+                    for (let c = 0; c < size && !done; c++) {
+                        if (grid[r][c] !== solution[r][c]) {
+                            grid[r][c] = solution[r][c];
+                            sudokuState.selected = { r, c };
+                            done = true;
+                            saveCurrentGameState({ grid });
+                            renderSudokuBoard();
+                            checkSudokuWin();
+                        }
+                    }
+                }
+            } else if (activeGameId === 'slide' && slideState) {
+                const targetNum = slideState.tiles.findIndex((v, i) => i < slideState.tileCount && v !== i + 1);
+                if (targetNum >= 0) {
+                    showToast(`힌트: ${targetNum + 1}번 타일을 왼쪽 위(${targetNum + 1}번째 칸) 쪽으로 밀어 보세요!`);
+                }
+            } else if (activeGameId === 'penguin' && penguinState) {
+                const needDir = penguinState.stepDirs[penguinState.stepsClimbed] || 1;
+                if (penguinState.facing !== needDir) stepPenguinAction('turn');
+                else stepPenguinAction('climb');
+            } else if (activeGameId === 'mario' && marioState) {
+                marioState.px = Math.min(marioState.flagX - 10, marioState.px + 180);
+                appendMarioRewardLog('💡 힌트 점프', '전방 180px 이동');
+                syncMarioRightPanel();
+            }
+
+            setHintUsed(activeGameId, activeLevel, used + 1);
+            showToast(`💡 힌트를 사용했습니다! (남은 횟수: ${MAX_HINTS - (used + 1)}/${MAX_HINTS})`);
+        }
+        window.giveHint = giveHint;
+
+        /* --- 게임 방법 / 단계 선택 모달 --- */
+        function openHelpModal() {
+            const meta = GAME_META[activeGameId] || GAME_META.cat;
+            const rulesHtml = document.getElementById('sideRulesCard')?.innerHTML || '';
+            document.getElementById('helpModalContent').innerHTML = `
+                <div class="flex items-center justify-between pb-3 border-b border-stone-100 mb-4">
+                    <h3 class="font-jua text-2xl text-amber-950">${meta.icon} ${meta.title} 게임 방법</h3>
+                    <button onclick="closeHelpModal()" class="w-8 h-8 rounded-full bg-stone-100 hover:bg-stone-200 font-bold text-stone-600">✕</button>
+                </div>
+                <div class="space-y-3 text-sm text-stone-700">${rulesHtml}</div>
+                <button onclick="closeHelpModal()" class="mt-5 w-full py-3 bg-amber-500 hover:bg-amber-600 text-white font-jua text-lg rounded-2xl">
+                    알겠어요!
+                </button>
+            `;
+            document.getElementById('helpModal')?.classList.remove('hidden');
+        }
+
+        function closeHelpModal() {
+            document.getElementById('helpModal')?.classList.add('hidden');
+        }
+
+        function openLevelSelectModal() {
+            if (!currentStudent) return;
+            const meta = GAME_META[activeGameId] || GAME_META.cat;
+            const gRec = ensureStudentGames(currentStudent).games[activeGameId];
+            document.getElementById('levelModalTitle').textContent = `🗺️ ${meta.title} 단계 선택 (1 ~ 100)`;
+
+            const grid = document.getElementById('levelGridContainer');
+            if (!grid) return;
+            grid.innerHTML = '';
+
+            for (let lv = 1; lv <= TOTAL_LEVELS; lv++) {
+                const isCleared = !!gRec.clearedLevels[lv];
+                const isCurrent = lv === activeLevel;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `py-2 rounded-xl font-bold text-xs border transition ${
+                    isCurrent
+                        ? 'bg-amber-500 text-white border-amber-600 shadow-xs'
+                        : (isCleared ? 'bg-emerald-100 text-emerald-900 border-emerald-300 hover:bg-emerald-200' : 'bg-stone-50 text-stone-700 border-stone-200 hover:bg-amber-50')
+                }`;
+                btn.textContent = String(lv);
+                btn.onclick = () => {
+                    closeLevelSelectModal();
+                    loadLevel(activeGameId, lv);
+                };
+                grid.appendChild(btn);
+            }
+            document.getElementById('levelSelectModal')?.classList.remove('hidden');
+        }
+
+        function closeLevelSelectModal() {
+            document.getElementById('levelSelectModal')?.classList.add('hidden');
+        }
+        window.openHelpModal = openHelpModal;
+        window.closeHelpModal = closeHelpModal;
+        window.openLevelSelectModal = openLevelSelectModal;
+        window.closeLevelSelectModal = closeLevelSelectModal;
+
+        /* --- 키보드 단축키 지원 --- */
+        document.addEventListener('keydown', (e) => {
+            if (!currentStudent) return;
+            const gameSec = document.getElementById('studentGameView');
+            if (!gameSec || gameSec.classList.contains('hidden')) return;
+
+            if (activeGameId === 'bus' && busState) {
+                if (e.key === 'ArrowLeft') { e.preventDefault(); tryMoveBus(busState.selectedId, 0, -1); }
+                else if (e.key === 'ArrowRight') { e.preventDefault(); tryMoveBus(busState.selectedId, 0, 1); }
+                else if (e.key === 'ArrowUp') { e.preventDefault(); tryMoveBus(busState.selectedId, -1, 0); }
+                else if (e.key === 'ArrowDown') { e.preventDefault(); tryMoveBus(busState.selectedId, 1, 0); }
+            } else if (activeGameId === 'penguin' && penguinState) {
+                if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') {
+                    e.preventDefault();
+                    stepPenguinAction('left');
+                } else if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') {
+                    e.preventDefault();
+                    stepPenguinAction('right');
+                } else if (e.key === 'ArrowUp' || e.key === ' ' || e.key.toLowerCase() === 'w') {
+                    e.preventDefault();
+                    stepPenguinAction('climb');
+                }
+            } else if (activeGameId === 'mario' && marioState) {
+                if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') marioInput.left = true;
+                if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') marioInput.right = true;
+                if (e.key === 'ArrowUp' || e.key === ' ' || e.key.toLowerCase() === 'w') marioInput.jump = true;
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'a') marioInput.left = false;
+            if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'd') marioInput.right = false;
+            if (e.key === 'ArrowUp' || e.key === ' ' || e.key.toLowerCase() === 'w') marioInput.jump = false;
+        });
+
+        window.addEventListener('resize', () => {
+            if (activeGameId === 'penguin') drawPenguinCanvas();
+            if (activeGameId === 'mario') drawMarioCanvas();
+        });
+
+        /* ============================================================================
+         * 3. 반별 순위 · 교사용 대시보드 · 학생 검색
+         * ============================================================================ */
+        function renderMiniClassRanking() {
+            const listEl = document.getElementById('miniClassRankingList');
+            if (!listEl || !currentStudent) return;
+
+            const students = loadAllStudents().filter((s) => {
+                const rec = s.games?.[activeGameId]?.clearedLevels?.[activeLevel];
+                return Number(s.grade) === Number(currentStudent.grade) &&
+                    Number(s.classNum) === Number(currentStudent.classNum) &&
+                    rec && typeof rec.time === 'number';
+            }).sort((a, b) => a.games[activeGameId].clearedLevels[activeLevel].time - b.games[activeGameId].clearedLevels[activeLevel].time);
+
+            if (students.length === 0) {
+                listEl.innerHTML = `<p class="text-xs text-stone-400 text-center py-2">아직 이 단계를 완료한 우리 반 기록이 없습니다.</p>`;
+                return;
+            }
+
+            listEl.innerHTML = students.slice(0, 5).map((s, idx) => {
+                const t = s.games[activeGameId].clearedLevels[activeLevel].time;
+                const isMe = s.id === currentStudent.id;
+                return `
+                    <div class="flex items-center justify-between px-3 py-2 rounded-xl ${isMe ? 'bg-amber-100/90 border border-amber-300 font-bold' : 'bg-stone-50'}">
+                        <span>${idx + 1}위 · ${s.number}번 ${isMe ? '(나)' : ''}</span>
+                        <span class="font-mono text-amber-900">${formatTime(t)}</span>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function switchTeacherSubTab(sub) {
+            const tabs = ['ranking', 'search', 'students'];
+            tabs.forEach((t) => {
+                const btn = document.getElementById(`subTab${t.charAt(0).toUpperCase() + t.slice(1)}`);
+                const view = document.getElementById(`teacher${t.charAt(0).toUpperCase() + t.slice(1)}View`);
+                const active = t === sub;
+                if (btn) {
+                    btn.className = active
+                        ? 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500 text-white shadow-2xs'
+                        : 'px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-white text-stone-700 border border-amber-200 hover:bg-amber-50';
+                }
+                if (view) view.classList.toggle('hidden', !active);
+            });
+            document.getElementById('teacherFilterBar')?.classList.toggle('hidden', sub !== 'ranking');
+            if (sub === 'search') renderStudentSearchResults();
+            if (sub === 'students') renderStudentsTable();
+        }
+        window.switchTeacherSubTab = switchTeacherSubTab;
+
+        function renderTeacherViews() {
+            const students = loadAllStudents();
+            const statIds = {
+                cat: 'statCatClears',
+                bus: 'statBusClears',
+                nono: 'statNonoClears',
+                sudoku: 'statSudokuClears',
+                slide: 'statSlideClears',
+                penguin: 'statPenguinClears',
+                mario: 'statMarioClears'
+            };
+
+            document.getElementById('statTotalStudents').textContent = `${students.length}명`;
+            Object.entries(statIds).forEach(([gKey, elId]) => {
+                let total = 0;
+                students.forEach((s) => {
+                    total += Object.keys(s.games?.[gKey]?.clearedLevels || {}).length;
+                });
+                const el = document.getElementById(elId);
+                if (el) el.textContent = `${total}회`;
+            });
+
+            const gameKey = document.getElementById('filterGame')?.value || 'cat';
+            const gradeVal = document.getElementById('filterGrade')?.value || 'all';
+            const classVal = document.getElementById('filterClass')?.value || 'all';
+            const levelVal = parseInt(document.getElementById('filterLevel')?.value || '1', 10);
+
+            const filtered = students.filter((s) => {
+                if (gradeVal !== 'all' && Number(s.grade) !== Number(gradeVal)) return false;
+                if (classVal !== 'all' && Number(s.classNum) !== Number(classVal)) return false;
+                return !!(s.games?.[gameKey]?.clearedLevels?.[levelVal]);
+            }).sort((a, b) => a.games[gameKey].clearedLevels[levelVal].time - b.games[gameKey].clearedLevels[levelVal].time);
+
+            const rankView = document.getElementById('teacherRankingView');
+            if (rankView) {
+                if (filtered.length === 0) {
+                    rankView.innerHTML = `<div class="bg-white rounded-3xl p-6 text-center text-sm text-stone-500 border border-amber-200/80">조건에 맞는 완료 기록이 없습니다.</div>`;
+                } else {
+                    rankView.innerHTML = `
+                        <div class="bg-white rounded-3xl p-5 shadow-sm border border-amber-200/80 overflow-x-auto">
+                            <h3 class="font-jua text-lg text-amber-950 mb-3">${GAME_META[gameKey].icon} ${GAME_META[gameKey].title} · Level ${levelVal} 시간별 순위</h3>
+                            <table class="w-full text-left border-collapse">
+                                <thead>
+                                    <tr class="bg-amber-50 text-amber-950 text-xs border-y border-amber-200">
+                                        <th class="py-2.5 px-3">순위</th>
+                                        <th class="py-2.5 px-3">학년</th>
+                                        <th class="py-2.5 px-3">반</th>
+                                        <th class="py-2.5 px-3">번호</th>
+                                        <th class="py-2.5 px-3">소요 시간</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-stone-100 text-xs sm:text-sm">
+                                    ${filtered.map((s, idx) => `
+                                        <tr>
+                                            <td class="py-2.5 px-3 font-black text-amber-700">${idx + 1}위</td>
+                                            <td class="py-2.5 px-3">${s.grade}학년</td>
+                                            <td class="py-2.5 px-3">${s.classNum}반</td>
+                                            <td class="py-2.5 px-3 font-bold">${s.number}번</td>
+                                            <td class="py-2.5 px-3 font-mono font-bold">${formatTime(s.games[gameKey].clearedLevels[levelVal].time)}</td>
+                                        </tr>
+                                    `).join('')}
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                }
+            }
+
+            renderStudentSearchResults();
+            renderStudentsTable();
+        }
+        window.renderTeacherViews = renderTeacherViews;
+
+        function renderStudentSearchResults() {
+            const out = document.getElementById('studentSearchResults');
+            if (!out) return;
+            const rawQ = (document.getElementById('studentSearchInput')?.value || '').trim();
+            const students = loadAllStudents();
+
+            const gMatch = rawQ.match(/(\d+)\s*학년/);
+            const cMatch = rawQ.match(/(\d+)\s*반/);
+            const nMatch = rawQ.match(/(\d+)\s*번/) || (!gMatch && !cMatch && /^\d+$/.test(rawQ) ? [null, rawQ] : null);
+
+            const matches = students.filter((s) => {
+                if (gMatch && Number(s.grade) !== Number(gMatch[1])) return false;
+                if (cMatch && Number(s.classNum) !== Number(cMatch[1])) return false;
+                if (nMatch && Number(s.number) !== Number(nMatch[1])) return false;
+                return true;
+            });
+
+            if (matches.length === 0) {
+                out.innerHTML = `<div class="bg-white rounded-3xl p-6 text-center text-sm text-stone-500 border border-amber-200/80">일치하는 학생 기록이 없습니다.</div>`;
+                return;
+            }
+
+            out.innerHTML = matches.slice(0, 10).map((stu) => {
+                const gameRows = Object.values(GAME_META).map((meta) => {
+                    const gRec = stu.games?.[meta.id] || createEmptyGameRecord();
+                    const clrKeys = Object.keys(gRec.clearedLevels || {}).map(Number);
+                    const maxLv = clrKeys.length > 0 ? Math.max(...clrKeys) : 0;
+
+                    // 학급 내 완료 수 기준 순위
+                    const classList = students
+                        .filter((x) => Number(x.grade) === Number(stu.grade) && Number(x.classNum) === Number(stu.classNum))
+                        .map((x) => ({
+                            id: x.id,
+                            cnt: Object.keys(x.games?.[meta.id]?.clearedLevels || {}).length
+                        }))
+                        .sort((a, b) => b.cnt - a.cnt);
+                    const classRank = classList.findIndex((x) => x.id === stu.id) + 1;
+
+                    // 학년 내 완료 수 기준 순위
+                    const gradeList = students
+                        .filter((x) => Number(x.grade) === Number(stu.grade))
+                        .map((x) => ({
+                            id: x.id,
+                            cnt: Object.keys(x.games?.[meta.id]?.clearedLevels || {}).length
+                        }))
+                        .sort((a, b) => b.cnt - a.cnt);
+                    const gradeRank = gradeList.findIndex((x) => x.id === stu.id) + 1;
+
+                    return `
+                        <div class="flex flex-wrap items-center justify-between gap-2 py-2 px-3 rounded-xl bg-amber-50/60 border border-amber-200/60 text-xs">
+                            <span class="font-bold text-stone-800">${meta.icon} ${meta.title}</span>
+                            <span class="text-stone-600">완료: <strong>${clrKeys.length}/100</strong> (최고 Lv.${maxLv})</span>
+                            <span class="font-bold text-amber-900">반 ${classRank}위 · 학년 ${gradeRank}위</span>
+                        </div>
+                    `;
+                }).join('');
+
+                return `
+                    <div class="bg-white rounded-3xl p-5 shadow-sm border border-amber-200/80 space-y-3">
+                        <div class="font-jua text-xl text-amber-950">${stu.grade}학년 ${stu.classNum}반 ${stu.number}번</div>
+                        <div class="space-y-2">${gameRows}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+        window.renderStudentSearchResults = renderStudentSearchResults;
+
+        function renderStudentsTable() {
+            const tbody = document.getElementById('studentsTableBody');
+            if (!tbody) return;
+            const students = loadAllStudents();
+
+            if (students.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="py-6 text-center text-stone-400">등록된 학생이 없습니다.</td></tr>`;
+                return;
+            }
+
+            const gKeys = ['cat', 'bus', 'nono', 'sudoku', 'slide', 'penguin', 'mario'];
+            tbody.innerHTML = students.map((stu) => {
+                const cells = gKeys.map((gk) => {
+                    const cnt = Object.keys(stu.games?.[gk]?.clearedLevels || {}).length;
+                    return `<td class="py-2.5 px-3 font-bold">${cnt}/100</td>`;
+                }).join('');
+                return `
+                    <tr>
+                        <td class="py-2.5 px-3 font-bold text-stone-800">${stu.grade}학년 ${stu.classNum}반 ${stu.number}번</td>
+                        ${cells}
+                        <td class="py-2.5 px-3 text-center">
+                            <button onclick="deleteStudentRecord('${stu.id}')" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-bold">
+                                삭제
+                            </button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+
+        function deleteStudentRecord(stuId) {
+            const next = loadAllStudents().filter((s) => s.id !== stuId);
+            saveAllStudents(next);
+            renderTeacherViews();
+            showToast('학생 기록이 삭제되었습니다.');
+        }
+
+        function seedSampleStudents() {
+            const samples = [
+                { grade: 1, classNum: 1, number: 3 },
+                { grade: 1, classNum: 1, number: 11 },
+                { grade: 1, classNum: 2, number: 7 },
+                { grade: 2, classNum: 1, number: 15 }
+            ];
+            const list = loadAllStudents();
+            samples.forEach((sp, i) => {
+                const id = `${sp.grade}-${sp.classNum}-${sp.number}`;
+                if (!list.some((x) => x.id === id)) {
+                    const rec = {
+                        id,
+                        grade: sp.grade,
+                        classNum: sp.classNum,
+                        number: sp.number,
+                        lastLoginAt: new Date().toISOString(),
+                        games: {}
+                    };
+                    ensureStudentGames(rec);
+                    Object.keys(GAME_META).forEach((gk, gIdx) => {
+                        rec.games[gk].clearedLevels[1] = { time: 28 + i * 7 + gIdx * 4, clearedAt: new Date().toISOString() };
+                        rec.games[gk].currentLevel = 2;
+                    });
+                    list.push(rec);
+                }
+            });
+            saveAllStudents(list);
+            renderTeacherViews();
+            showToast('샘플 학생 순위 데이터가 추가되었습니다.');
+        }
+        window.deleteStudentRecord = deleteStudentRecord;
+        window.seedSampleStudents = seedSampleStudents;
+    </script>
+</body>
+</html>
