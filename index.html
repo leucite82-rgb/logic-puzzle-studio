@@ -1537,7 +1537,7 @@
 
             document.getElementById('boardSizeBadge').textContent = `20×20 보드 · 20가지 색상 · 첫 고양이 고정`;
             document.getElementById('gameControlGuide').innerHTML =
-                `<strong>조작법:</strong> 칸을 누르면 <strong>빈칸 → 🐱 고양이 → ❌ 메모</strong> 순으로 바뀝니다. (첫 번째 🐱는 고정 표시됨)`;
+                `<strong>조작법:</strong> 칸을 누르면 <strong>빈칸 → ❌ 표시 → 🐱 고양이 → 빈칸</strong> 순으로 바뀝니다. (첫 번째 🐱는 고정 표시됨)`;
             document.getElementById('sideRulesCard').innerHTML = `
                 <h4 class="font-jua text-base text-amber-950">🐱 고양이 스도쿠 규칙</h4>
                 <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4">
@@ -1571,10 +1571,10 @@
 
                     const val = marks[r][c];
                     if (val === 1) {
-                        cell.textContent = '🐱';
-                    } else if (val === 2) {
                         cell.textContent = '✕';
                         cell.classList.add('text-rose-700');
+                    } else if (val === 2) {
+                        cell.textContent = '🐱';
                     }
 
                     cell.onclick = () => {
@@ -1602,7 +1602,7 @@
 
             for (let r = 0; r < size; r++) {
                 for (let c = 0; c < size; c++) {
-                    if (marks[r][c] === 1) {
+                    if (marks[r][c] === 2) {
                         rowCount[r] += 1;
                         colCount[c] += 1;
                         regCount[regions[r][c]] += 1;
@@ -2776,8 +2776,8 @@
                 let placed = false;
                 for (let r = 0; r < size && !placed; r++) {
                     for (let c = 0; c < size && !placed; c++) {
-                        if (solution[r][c] && marks[r][c] !== 1) {
-                            marks[r][c] = 1;
+                        if (solution[r][c] && marks[r][c] !== 2) {
+                            marks[r][c] = 2;
                             placed = true;
                             saveCurrentGameState({ marks });
                             renderCatBoard();
