@@ -23,6 +23,14 @@
         .board-cell:active {
             transform: scale(0.95);
         }
+        @keyframes shakeWarn {
+            0%, 100% { transform: translateX(0); }
+            25% { transform: translateX(-5px); }
+            75% { transform: translateX(5px); }
+        }
+        .shake-warn {
+            animation: shakeWarn 0.24s ease-in-out 2;
+        }
         /* 노노그램 가로·세로 숫자 단서 크기 1.5배 확대 */
         #nonoBoardContainer > div:not(.board-cell) {
             font-size: 15px !important;
@@ -365,11 +373,20 @@
                         <div id="busBoardWrapper" class="hidden w-full max-w-lg">
                             <div class="relative w-full aspect-square bg-stone-800 p-2 rounded-2xl shadow-inner border-4 border-stone-900">
                                 <div id="busGridContainer" class="relative w-full h-full grid grid-cols-6 grid-rows-6 bg-stone-700/80 rounded-xl overflow-hidden"></div>
-                                <div class="absolute right-0 top-[33.33%] h-[16.66%] translate-x-1/2 bg-amber-400 text-stone-950 font-black text-[10px] sm:text-xs px-1.5 rounded-r-lg shadow flex items-center z-20">
+                                <div id="busExitSign" class="absolute right-0 top-[40%] h-[5%] translate-x-1/2 bg-amber-400 text-stone-950 font-black text-[10px] sm:text-xs px-1.5 rounded-r-lg shadow flex items-center z-20">
                                     EXIT
                                 </div>
                             </div>
-                            <div class="mt-3 flex items-center justify-between px-3 py-2 bg-sky-50 rounded-xl border border-sky-200 text-xs sm:text-sm">
+                            <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2 px-3 py-2 bg-sky-50 rounded-xl border border-sky-200 text-xs sm:text-sm">
+                                <span id="busSelectedBadge" class="text-sky-950 font-bold">선택: ⭐황금 구출 버스 (↔)</span>
+                                <div class="flex items-center gap-1">
+                                    <button type="button" onclick="moveSelectedBusDir(-1, 0)" class="w-8 h-8 rounded-lg bg-white hover:bg-sky-100 active:scale-95 border border-sky-300 font-black text-sky-950">▲</button>
+                                    <button type="button" onclick="moveSelectedBusDir(1, 0)" class="w-8 h-8 rounded-lg bg-white hover:bg-sky-100 active:scale-95 border border-sky-300 font-black text-sky-950">▼</button>
+                                    <button type="button" onclick="moveSelectedBusDir(0, -1)" class="w-8 h-8 rounded-lg bg-white hover:bg-sky-100 active:scale-95 border border-sky-300 font-black text-sky-950">◀</button>
+                                    <button type="button" onclick="moveSelectedBusDir(0, 1)" class="w-8 h-8 rounded-lg bg-white hover:bg-sky-100 active:scale-95 border border-sky-300 font-black text-sky-950">▶</button>
+                                </div>
+                            </div>
+                            <div class="mt-2 flex items-center justify-between px-3 py-2 bg-sky-50/70 rounded-xl border border-sky-200/80 text-xs sm:text-sm">
                                 <span class="text-sky-950 font-bold">🎯 목표: <strong>⭐황금 구출 버스</strong>를 오른쪽 EXIT로 탈출!</span>
                                 <span class="font-mono font-bold text-sky-800 bg-white px-2.5 py-0.5 rounded-lg border border-sky-200">이동: <span id="busMoveCount">0</span>회</span>
                             </div>
@@ -413,6 +430,10 @@
                                     class="flex-1 h-12 rounded-xl bg-cyan-500 hover:bg-cyan-600 active:scale-95 text-white font-jua text-base sm:text-lg shadow-xs">
                                     ⬆️ 계단 오르기
                                 </button>
+                                <button type="button" onclick="quickRetryPenguin()"
+                                    class="px-3.5 h-12 rounded-xl bg-amber-100 hover:bg-amber-200 active:scale-95 border border-amber-300 font-bold text-xs sm:text-sm text-amber-950 shadow-2xs">
+                                    ⚡ 바로 재시도
+                                </button>
                             </div>
                         </div>
 
@@ -420,6 +441,10 @@
                         <div id="marioBoardWrapper" class="hidden w-full space-y-2.5">
                             <div class="w-full h-[58vh] min-h-[360px] max-h-[600px] bg-sky-200 rounded-2xl shadow-inner border-4 border-amber-800 relative overflow-hidden">
                                 <canvas id="marioCanvas" class="w-full h-full block"></canvas>
+                            </div>
+                            <div class="flex flex-wrap items-center justify-between gap-2 bg-amber-50/90 px-3 py-2 rounded-2xl border border-amber-200 text-xs font-bold text-stone-700">
+                                <span>🪙 코인(+100) · 🍄 거인(1.45배) · 💣 폭탄(0.65배 소형화) · ⭐ 스타(무적)</span>
+                                <span class="text-amber-900">💡 힌트: 전방 180px 점프</span>
                             </div>
                             <div class="flex items-center justify-between gap-2 bg-amber-50/90 p-2.5 rounded-2xl border border-amber-200">
                                 <div class="flex items-center gap-1.5">
@@ -1472,7 +1497,7 @@
             loadLevel(activeGameId, nextLv);
         }
 
-        /* --- [1] 고양이 스도쿠 (9x9 시작 -> 단계별 확장, 0:빈칸 -> 1:X -> 2:🐱, 오답 경고, 성공 버튼) --- */
+        /* --- [1] 고양이 스도쿠 (9x9 시작 -> 단계별 확장, 0:빈칸 -> 1:X -> 2:🐱, 오답 즉시 경고, 성공 버튼) --- */
         const CAT_PALETTE = [
             '#fde68a', '#fbcfe8', '#bae6fd', '#bbf7d0', '#ddd6fe',
             '#fed7aa', '#a5f3fc', '#fecaca', '#d9f99d', '#e9d5ff',
@@ -1602,14 +1627,15 @@
                 regions: puzzle.regions,
                 solution: puzzle.solution,
                 firstCat: puzzle.firstCat,
-                marks
+                marks,
+                lastWrongCell: null
             };
 
             document.getElementById('catWarningBanner')?.classList.add('hidden');
             document.getElementById('catSuccessActionBtn')?.classList.add('hidden');
             document.getElementById('boardSizeBadge').textContent = `${size}×${size} 보드 · ${size}가지 색상 · 첫 고양이 고정`;
             document.getElementById('gameControlGuide').innerHTML =
-                `<strong>조작법:</strong> 칸을 한 번 누르면 <strong>❌ 표시</strong>, 두 번 누르면 <strong>🐱 고양이</strong>, 세 번 누르면 <strong>빈칸</strong>이 됩니다.`;
+                `<strong>조작법:</strong> 칸을 한 번 누르면 <strong>❌ 표시</strong>, 두 번 누르면 <strong>🐱 고양이</strong>, 세 번 누르면 <strong>빈칸</strong>이 됩니다. 고양이 자리가 아니면 즉시 경고가 표시됩니다.`;
             document.getElementById('sideRulesCard').innerHTML = `
                 <h4 class="font-jua text-base text-amber-950">🐱 고양이 스도쿠 규칙</h4>
                 <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4">
@@ -1626,7 +1652,7 @@
             if (!catState) return;
             const container = document.getElementById('catGridContainer');
             if (!container) return;
-            const { size, regions, marks, firstCat, solution } = catState;
+            const { size, regions, marks, firstCat, solution, lastWrongCell } = catState;
             container.style.gridTemplateColumns = `repeat(${size}, minmax(20px, 1fr))`;
             container.innerHTML = '';
 
@@ -1643,14 +1669,19 @@
                     }
 
                     const val = marks[r][c];
+                    const isWrongCat = val === 2 && !solution[r][c];
                     if (val === 1) {
                         cell.textContent = '✕';
                         cell.classList.add('text-rose-700');
                     } else if (val === 2) {
                         cell.textContent = '🐱';
-                        if (!solution[r][c]) {
+                        if (isWrongCat) {
                             cell.style.boxShadow = 'inset 0 0 0 2px #e11d48';
                         }
+                    }
+
+                    if (lastWrongCell && lastWrongCell.r === r && lastWrongCell.c === c && isWrongCat) {
+                        cell.classList.add('shake-warn');
                     }
 
                     cell.onclick = () => {
@@ -1661,13 +1692,25 @@
                         marks[r][c] = (marks[r][c] + 1) % 3;
                         const warnEl = document.getElementById('catWarningBanner');
                         if (marks[r][c] === 2 && !solution[r][c]) {
+                            catState.lastWrongCell = { r, c };
                             if (warnEl) {
-                                warnEl.textContent = `⚠️ 경고: (${r + 1}행, ${c + 1}열)은 고양이 자리가 아닙니다!`;
+                                warnEl.textContent = `⚠️ 즉시 경고: (${r + 1}행, ${c + 1}열)은 고양이 자리가 아닙니다!`;
                                 warnEl.classList.remove('hidden');
+                                warnEl.classList.remove('shake-warn');
+                                void warnEl.offsetWidth;
+                                warnEl.classList.add('shake-warn');
                             }
-                            showToast('⚠️ 고양이 자리가 아닙니다!');
-                        } else if (warnEl) {
-                            warnEl.classList.add('hidden');
+                            showToast(`⚠️ (${r + 1}행, ${c + 1}열)은 고양이 자리가 아닙니다!`);
+                        } else {
+                            if (lastWrongCell && lastWrongCell.r === r && lastWrongCell.c === c) {
+                                catState.lastWrongCell = null;
+                            }
+                            const stillAnyWrong = marks.some((row, rr) =>
+                                row.some((v, cc) => v === 2 && !solution[rr][cc])
+                            );
+                            if (warnEl && !stillAnyWrong) {
+                                warnEl.classList.add('hidden');
+                            }
                         }
                         saveCurrentGameState({ marks });
                         renderCatBoard();
@@ -1834,18 +1877,43 @@
 
             document.getElementById('boardSizeBadge').textContent = `20×20 주차장 · ${buses.length}대 버스`;
             document.getElementById('busMoveCount').textContent = String(moves);
+            const exitSign = document.getElementById('busExitSign');
+            if (exitSign) {
+                const topPct = (puzzle.targetRow / puzzle.size) * 100;
+                const heightPct = (1 / puzzle.size) * 100;
+                exitSign.style.top = `${topPct}%`;
+                exitSign.style.height = `${heightPct}%`;
+            }
             document.getElementById('gameControlGuide').innerHTML =
-                `<strong>조작법:</strong> 버스를 누른 뒤 <strong>방향키(←↑↓→)</strong>로 밀거나 인접 빈칸을 눌러 이동하세요. <strong>⭐황금 구출 버스</strong>를 오른쪽 끝으로 내보내면 탈출합니다!`;
+                `<strong>조작법:</strong> 버스를 누르거나 스와이프한 뒤 <strong>방향 버튼(▲▼◀▶)</strong> 또는 <strong>방향키</strong>로 밀어 <strong>⭐황금 구출 버스</strong>를 EXIT로 내보내세요!`;
             document.getElementById('sideRulesCard').innerHTML = `
                 <h4 class="font-jua text-base text-sky-950">🚌 버스 구출하기 규칙</h4>
                 <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4">
-                    <li>가로 버스는 좌우로만, 세로 버스는 위아래로만 움직일 수 있습니다.</li>
+                    <li>가로 버스(↔)는 좌우로만, 세로 버스(↕)는 위아래로만 움직일 수 있습니다.</li>
                     <li>다른 버스나 벽을 통과할 수 없습니다.</li>
-                    <li><strong>⭐황금 구출 버스</strong>가 오른쪽 출구 라인에 닿으면 클리어!</li>
+                    <li><strong>⭐황금 구출 버스</strong>가 오른쪽 EXIT 라인에 닿으면 클리어!</li>
                 </ul>
             `;
             renderBusBoard();
         }
+
+        function moveSelectedBusDir(dr, dc) {
+            if (!busState || !busState.selectedId) return;
+            const bus = busState.buses.find((b) => b.id === busState.selectedId);
+            if (!bus) return;
+            if (bus.dir === 'H' && dr !== 0) {
+                showToast('이 버스는 가로(◀ ▶) 방향으로만 이동할 수 있습니다.');
+                return;
+            }
+            if (bus.dir === 'V' && dc !== 0) {
+                showToast('이 버스는 세로(▲ ▼) 방향으로만 이동할 수 있습니다.');
+                return;
+            }
+            if (!tryMoveBus(bus.id, dr, dc)) {
+                showToast('앞이 막혀 있어 더 이동할 수 없습니다.');
+            }
+        }
+        window.moveSelectedBusDir = moveSelectedBusDir;
 
         function tryMoveBus(busId, dr, dc) {
             if (!busState) return false;
@@ -1894,7 +1962,14 @@
             if (!busState) return;
             const container = document.getElementById('busGridContainer');
             if (!container) return;
-            const { size, buses, selectedId } = busState;
+            const { size, buses, selectedId, targetRow } = busState;
+
+            const selBus = buses.find((b) => b.id === selectedId) || buses[0];
+            const selBadge = document.getElementById('busSelectedBadge');
+            if (selBadge && selBus) {
+                selBadge.textContent = `선택: ${selBus.name} (${selBus.dir === 'H' ? '가로 ◀▶' : '세로 ▲▼'})`;
+            }
+
             container.className = 'relative w-full h-full grid bg-stone-700/80 rounded-xl overflow-hidden';
             container.style.gridTemplateColumns = `repeat(${size}, minmax(0, 1fr))`;
             container.style.gridTemplateRows = `repeat(${size}, minmax(0, 1fr))`;
@@ -1904,14 +1979,25 @@
                 for (let c = 0; c < size; c++) {
                     const bgCell = document.createElement('button');
                     bgCell.type = 'button';
-                    bgCell.className = 'border border-stone-600/30 w-full h-full';
+                    const isExitLane = r === targetRow;
+                    bgCell.className = `border w-full h-full ${
+                        isExitLane ? 'border-amber-400/35 bg-amber-300/10' : 'border-stone-600/30'
+                    }`;
                     bgCell.onclick = () => {
                         const sel = buses.find((b) => b.id === selectedId);
                         if (!sel) return;
                         if (sel.dir === 'H') {
-                            tryMoveBus(sel.id, 0, c < sel.c ? -1 : 1);
+                            const stepDir = c < sel.c ? -1 : 1;
+                            const steps = Math.max(1, Math.abs(c - sel.c));
+                            for (let i = 0; i < steps; i++) {
+                                if (!tryMoveBus(sel.id, 0, stepDir)) break;
+                            }
                         } else {
-                            tryMoveBus(sel.id, r < sel.r ? -1 : 1, 0);
+                            const stepDir = r < sel.r ? -1 : 1;
+                            const steps = Math.max(1, Math.abs(r - sel.r));
+                            for (let i = 0; i < steps; i++) {
+                                if (!tryMoveBus(sel.id, stepDir, 0)) break;
+                            }
                         }
                     };
                     container.appendChild(bgCell);
@@ -1938,6 +2024,27 @@
                 const isDarkBg = b.color === '#1e293b' || b.color === '#ef4444' || b.color === '#3b82f6';
                 el.style.color = b.isTarget ? '#451a03' : (isDarkBg ? '#ffffff' : '#1c1917');
                 el.textContent = b.isTarget ? '⭐' : (b.dir === 'H' ? '↔' : '↕');
+
+                let startX = 0;
+                let startY = 0;
+                el.onpointerdown = (ev) => {
+                    startX = ev.clientX;
+                    startY = ev.clientY;
+                };
+                el.onpointerup = (ev) => {
+                    const dx = ev.clientX - startX;
+                    const dy = ev.clientY - startY;
+                    if (Math.abs(dx) > 16 || Math.abs(dy) > 16) {
+                        busState.selectedId = b.id;
+                        if (b.dir === 'H' && Math.abs(dx) >= Math.abs(dy)) {
+                            tryMoveBus(b.id, 0, dx > 0 ? 1 : -1);
+                        } else if (b.dir === 'V' && Math.abs(dy) > Math.abs(dx)) {
+                            tryMoveBus(b.id, dy > 0 ? 1 : -1, 0);
+                        } else {
+                            renderBusBoard();
+                        }
+                    }
+                };
 
                 el.onclick = (ev) => {
                     ev.stopPropagation();
@@ -2013,13 +2120,11 @@
             container.style.gridTemplateColumns = `auto repeat(${size}, minmax(20px, 1fr))`;
             container.innerHTML = '';
 
-            // 좌상단 코너 빈칸
             const corner = document.createElement('div');
             corner.className = 'p-1 text-[10px] text-emerald-200 font-bold flex items-end justify-end';
             corner.textContent = `${size}×${size}`;
             container.appendChild(corner);
 
-            // 상단 열 단서
             for (let c = 0; c < size; c++) {
                 const colBox = document.createElement('div');
                 colBox.className = 'px-1 py-1 text-[10px] leading-tight text-emerald-100 font-bold flex flex-col items-center justify-end border-b border-emerald-700';
@@ -2027,7 +2132,6 @@
                 container.appendChild(colBox);
             }
 
-            // 행 단서 + 보드 셀
             for (let r = 0; r < size; r++) {
                 const rowBox = document.createElement('div');
                 rowBox.className = 'px-1.5 py-0.5 text-[10px] text-emerald-100 font-bold flex items-center justify-end gap-1 border-r border-emerald-700 whitespace-nowrap';
@@ -2311,7 +2415,7 @@
             });
         }
 
-        /* --- [6] 펭귄 계단 오르기 (1~100단계: 옆모습 전환 및 실패 시 추락 연출) --- */
+        /* --- [6] 펭귄 계단 오르기 (1~100단계: 옆모습 전환, 실패 시 추락 및 빠른 재시도) --- */
         function initPenguinLevel(level, saved) {
             const targetSteps = 12 + level * 2;
             const rng = seededRandom(level * 5501 + 13);
@@ -2339,7 +2443,7 @@
 
             document.getElementById('boardSizeBadge').textContent = `목표 계단: ${targetSteps}칸 · 펭귄 계단 오르기`;
             document.getElementById('gameControlGuide').innerHTML =
-                `<strong>조작법:</strong> <strong>🔄 방향 전환(←/→/A/D)</strong>으로 계단 방향을 맞추고, <strong>⬆️ 계단 오르기(↑/Space/W)</strong>로 올라가세요!`;
+                `<strong>조작법:</strong> <strong>🔄 방향 전환(←/→/A/D)</strong>으로 계단 방향을 맞추고, <strong>⬆️ 계단 오르기(↑/Space/W)</strong>로 올라가세요! 추락 시 <strong>⚡ 바로 재시도</strong>로 즉시 복귀할 수 있습니다.`;
             document.getElementById('sideRulesCard').innerHTML = `
                 <h4 class="font-jua text-base text-cyan-950">🐧 펭귄 계단 오르기 규칙</h4>
                 <ul class="text-xs text-stone-700 space-y-1.5 list-disc pl-4">
@@ -2351,6 +2455,29 @@
             drawPenguinCanvas();
         }
 
+        function resetPenguinToStart(notifyMsg = '') {
+            if (!penguinState) return;
+            stopPenguinLoop();
+            penguinState.isFalling = false;
+            penguinState.fallY = 0;
+            penguinState.fallX = 0;
+            penguinState.fallAngle = 0;
+            penguinState.stepsClimbed = 0;
+            penguinState.facing = penguinState.stepDirs[0] || 1;
+            penguinState.statusText = '처음 계단부터 다시 도전해 보세요!';
+            saveCurrentGameState({
+                stepsClimbed: penguinState.stepsClimbed,
+                facing: penguinState.facing
+            });
+            drawPenguinCanvas();
+            if (notifyMsg) showToast(notifyMsg);
+        }
+
+        function quickRetryPenguin() {
+            resetPenguinToStart('⚡ 처음 계단에서 바로 다시 시작합니다!');
+        }
+        window.quickRetryPenguin = quickRetryPenguin;
+
         function triggerPenguinFall() {
             if (!penguinState || penguinState.isFalling) return;
             penguinState.isFalling = true;
@@ -2358,42 +2485,35 @@
             penguinState.fallX = 0;
             penguinState.fallAngle = 0;
             penguinState.statusText = '앗! 방향이 달라 펭귄이 추락합니다!';
-            showToast('앗! 계단 방향이 달라 펭귄이 추락했어요!');
+            showToast('앗! 계단 방향이 달라 펭귄이 추락했어요! (⚡ 바로 재시도 가능)');
 
             stopPenguinLoop();
-            let vy = -3.5;
+            let vy = -3.8;
             const fallDir = penguinState.facing;
 
             function animateFall() {
                 if (!penguinState || !penguinState.isFalling) return;
-                vy += 0.75;
+                vy += 0.95;
                 penguinState.fallY += vy;
-                penguinState.fallX += fallDir * 2.8;
-                penguinState.fallAngle += fallDir * 0.14;
+                penguinState.fallX += fallDir * 3.1;
+                penguinState.fallAngle += fallDir * 0.16;
                 drawPenguinCanvas();
 
-                if (penguinState.fallY < 260) {
+                if (penguinState.fallY < 220) {
                     penguinRafId = requestAnimationFrame(animateFall);
                 } else {
-                    penguinState.isFalling = false;
-                    penguinState.fallY = 0;
-                    penguinState.fallX = 0;
-                    penguinState.fallAngle = 0;
-                    penguinState.stepsClimbed = 0;
-                    penguinState.facing = penguinState.stepDirs[0] || 1;
-                    penguinState.statusText = '처음 계단부터 다시 도전해 보세요!';
-                    saveCurrentGameState({
-                        stepsClimbed: penguinState.stepsClimbed,
-                        facing: penguinState.facing
-                    });
-                    drawPenguinCanvas();
+                    resetPenguinToStart();
                 }
             }
             penguinRafId = requestAnimationFrame(animateFall);
         }
 
         function stepPenguinAction(action) {
-            if (!penguinState || penguinState.isFalling) return;
+            if (!penguinState) return;
+            if (penguinState.isFalling) {
+                resetPenguinToStart('⚡ 추락 중 즉시 복귀하여 이어서 도전합니다!');
+                return;
+            }
             if (action === 'turn' || action === 'left' || action === 'right') {
                 if (action === 'left') {
                     penguinState.facing = -1;
@@ -2443,37 +2563,31 @@
                 ctx.scale(-1, 1);
             }
 
-            // 주황색 발 (옆모습)
             ctx.fillStyle = '#f97316';
             ctx.beginPath();
             ctx.ellipse(6, 17, 9, 4, 0, 0, Math.PI * 2);
             ctx.fill();
 
-            // 검정색 펭귄 몸통 (옆모습)
             ctx.fillStyle = '#1e293b';
             ctx.beginPath();
             ctx.ellipse(-2, 2, 12, 16, -0.08, 0, Math.PI * 2);
             ctx.fill();
 
-            // 하얀색 배 (앞쪽 측면)
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
             ctx.ellipse(4, 3, 7, 12, 0.05, 0, Math.PI * 2);
             ctx.fill();
 
-            // 머리 (옆모습)
             ctx.fillStyle = '#1e293b';
             ctx.beginPath();
             ctx.arc(1, -13, 9.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // 옆면 날개 (지느러미)
             ctx.fillStyle = '#334155';
             ctx.beginPath();
             ctx.ellipse(-4, 2, 4.5, 10, 0.25, 0, Math.PI * 2);
             ctx.fill();
 
-            // 옆을 바라보는 눈
             ctx.fillStyle = '#ffffff';
             ctx.beginPath();
             ctx.arc(5, -14, 2.8, 0, Math.PI * 2);
@@ -2483,7 +2597,6 @@
             ctx.arc(6, -14, 1.5, 0, Math.PI * 2);
             ctx.fill();
 
-            // 옆으로 뾰족한 부리
             ctx.fillStyle = '#fb923c';
             ctx.beginPath();
             ctx.moveTo(9, -14);
@@ -2690,6 +2803,7 @@
                     <li><strong>🍄 거인 버섯:</strong> 화면 번쩍! 거인 마리오(5초) 및 +200점</li>
                     <li><strong>💣 폭탄:</strong> 펑! 마리오 크기가 작아짐(5초)</li>
                     <li><strong>⭐ 무적 스타:</strong> 무지개 번쩍! 무적 보호막(5초) 및 +250점</li>
+                    <li><strong>💡 힌트:</strong> 마리오를 깃발 방향으로 180px 전진시켜 줍니다.</li>
                 </ul>
             `;
 
@@ -3092,6 +3206,7 @@
                 else stepPenguinAction('climb');
             } else if (activeGameId === 'mario' && marioState) {
                 marioState.px = Math.min(marioState.flagX - 10, marioState.px + 180);
+                triggerMarioGoodFlash('rgba(254, 240, 138, 0.45)');
                 appendMarioRewardLog('💡 힌트 점프', '전방 180px 이동');
                 syncMarioRightPanel();
             }
